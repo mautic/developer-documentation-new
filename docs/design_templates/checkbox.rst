@@ -92,6 +92,10 @@ These options apply to the whole group of checkboxes. All of them are optional.
       - string
       - Empty string
       - Set to ``chip`` to show each checkbox as an outlined pill that fills in when checked, like the note type filter on a Contact's **Notes** tab. This adds the ``checkbox-chips`` class to the ``<fieldset>``, which lays the pills out in a wrapping row, and the ``form-check--chip`` class to each checkbox. Selecting anywhere on a pill toggles its checkbox. The template ignores other values.
+    * - ``size``
+      - string
+      - ``md``
+      - The pill height when ``variant`` is ``chip``. Use ``xs`` for 1.5rem, ``sm`` for 2rem, ``md`` for 2.5rem, or ``lg`` for 3rem. The ``xs`` size also uses a smaller checkbox and text. Any size other than ``md`` adds the matching class to each checkbox, such as ``form-check--chip-sm``. The template uses ``md`` for other values and ignores this option unless ``variant`` is ``chip``.
     * - ``required``
       - boolean
       - ``false``
