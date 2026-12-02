@@ -65,7 +65,7 @@ You must set ``label``. All other options are optional.
 
 .. list-table::
     :header-rows: 1
-    :widths: 14 16 20 50
+    :widths: 15 15 20 50
 
     * - Option
       - Type
