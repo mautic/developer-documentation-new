@@ -353,8 +353,8 @@ Defining button locations
 .. code-block:: twig
 
     {% set dropdownOpenHtml %}
-        <button type="button" class="btn btn-default btn-nospin dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fa fa-caret-down"></i></button>
-        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+        <button type="button" class="btn btn-default btn-nospin dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-caret-down"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end" role="menu">
     {% endset %}
 
     {{ buttonReset('custom_location') }}
