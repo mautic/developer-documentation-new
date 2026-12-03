@@ -704,6 +704,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\FormBundle\Entity\Form``
 * ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
+* ``Mautic\LeadBundle\Entity\LeadField``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
 * ``Mautic\PageBundle\Entity\Page``
@@ -878,7 +879,9 @@ LeadBundle events dispatched by event class
 
 Since Mautic 8, Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custom Fields, Tag merges, notes, imports, and Contact exports by their event class instead of a ``LeadEvents`` string constant. Key ``getSubscribedEvents()`` on ``EventClass::class``. All the event classes below live in the ``Mautic\LeadBundle\Event`` namespace.
 
-To react when Mautic saves or deletes a Contact, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return a ``Mautic\LeadBundle\Entity\Lead``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor.
+To react when Mautic saves or deletes a Contact or a Custom Field, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return a ``Mautic\LeadBundle\Entity\Lead`` or a ``Mautic\LeadBundle\Entity\LeadField``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+
+``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
 
 Where several ``LeadEvents`` constants used to share one event class, each event now has its own subclass of that shared class. For example, ``LeadPreMergeEvent`` and ``LeadPostMergeEvent`` both extend ``LeadMergeEvent``. Listener methods that type-hint the former shared class keep working.
 
@@ -937,14 +940,6 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
      - ``ListDeleteEvent``
    * - ``LIST_POST_DELETE``
      - ``ListPostDeleteEvent``
-   * - ``FIELD_PRE_SAVE``
-     - ``FieldPreSaveEvent``
-   * - ``FIELD_POST_SAVE``
-     - ``FieldPostSaveEvent``
-   * - ``FIELD_PRE_DELETE``
-     - ``FieldPreDeleteEvent``
-   * - ``FIELD_POST_DELETE``
-     - ``FieldPostDeleteEvent``
    * - ``NOTE_PRE_SAVE``
      - ``NotePreSaveEvent``
    * - ``NOTE_POST_SAVE``
@@ -1000,23 +995,21 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
 
 Mautic 8 also changes how these events behave for code that creates or reads them:
 
-* Mautic 8 makes these 10 former shared classes ``abstract``:
+* Mautic 8 makes these former shared classes ``abstract``:
 
   * ``CompanyEvent``
   * ``CompanyMergeEvent``
   * ``ContactExportSchedulerEvent``
   * ``ImportEvent``
-  * ``LeadFieldEvent``
   * ``LeadListEvent``
   * ``LeadMergeEvent``
   * ``LeadNoteEvent``
   * ``SaveBatchLeadsEvent``
   * ``TagMergeEvent``
 
-  If your Plugin creates one of these events with ``new``, create the matching subclass from the preceding tables instead. ``LeadEvent`` and ``ListChangeEvent`` are no longer ``final``. Mautic dispatches ``ListChangeEvent`` directly. ``LeadIdentifiedEvent`` extends ``LeadEvent``, and ``getLeadsEvents()`` on ``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` returns one ``LeadEvent`` per Contact in the batch.
+  If your Plugin creates one of these events with ``new``, create the matching subclass from the preceding tables instead. ``LeadEvent`` and ``ListChangeEvent`` are no longer ``final``. Mautic dispatches ``ListChangeEvent`` directly, and ``LeadIdentifiedEvent`` extends ``LeadEvent``.
 
 * The event Mautic dispatches before a save, delete, or merge and the event it dispatches afterward are now separate objects. A value that a listener sets on the earlier event isn't available to listeners of the later one.
-* ``Mautic\LeadBundle\Field\Dispatcher\FieldSaveDispatcher::dispatchEvent()`` now takes the ``LeadFieldEvent`` subclass to dispatch, instead of an event name, the field entity, and an ``isNew`` flag.
 
 For the full list of Mautic 8 changes, see :xref:`UPGRADE_GUIDE_8`.
 
