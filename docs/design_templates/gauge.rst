@@ -3,7 +3,7 @@ Gauge template
 
 The ``gauge.html.twig`` template renders a gauge in Mautic's style. A gauge shows one value as a ring or a half ring that fills from ``0`` to ``100`` percent, with the value as text. Use it when your template shows a share, a score, or progress toward a total, so the value looks like the gauges in Mautic's own views. For example, the **Campaign share** tab of a Segment shows each Campaign's share of the Segment as a small ring.
 
-The gauge comes in five sizes. It can show the value as a percentage or as an amount out of a total, such as '42/50'. When you don't pass a value yet, for example while an AJAX request is still loading it, the gauge shows an empty ring in a loading state. The template also adds ``role="meter"`` and the ARIA - Accessible Rich Internet Applications - attributes that screen readers need.
+The gauge comes in five sizes. It can show the value as a percentage or as an amount out of a total, such as '42/50'. When you don't pass a value yet, for example while an AJAX request is still loading it, the gauge shows an empty ring in a loading state. The template also adds the attributes that screen readers need, such as ``aria-label`` with the ``label`` text. In the loading state, the gauge has ``role="progressbar"`` and ``aria-busy="true"``. When it has a value, it has ``role="meter"`` and the current value.
 
 The ring fills with a short animation when the gauge appears and when its value changes. Browsers set to reduce motion show the filled ring without the animation.
 
@@ -88,7 +88,7 @@ You must set ``label``. All other options are optional.
     * - ``delta``
       - number
       - None
-      - A change in percent to show below the gauge, with an up arrow for ``0`` and higher or a down arrow for negative values. Positive values get a ``+`` sign.
+      - A change in percent to show to the right of the gauge. An up arrow marks ``0`` and higher, and a down arrow marks negative values. Positive values get a ``+`` sign.
     * - ``font``
       - string
       - None
@@ -117,6 +117,10 @@ The function takes these arguments:
 * ``value`` - a percentage from ``0`` to ``100``, or the amount out of ``total``.
 * ``total`` - optional. The amount that fills the ring, as in the template's ``total`` option.
 
-The function removes the loading state, fills the ring, updates the ARIA values, and replaces the value text. It keeps the gauge's ``unit``. It doesn't change the ``delta`` text.
+.. note::
+
+   The function updates every gauge in ``container``. If the element holds more than one gauge, they all get the same value. Pass a selector that matches one gauge, such as its ``id``.
+
+The function removes the loading state, fills the ring, and replaces the value text. It sets ``role`` to ``meter`` instead of ``progressbar``, removes ``aria-busy``, and updates ``aria-valuenow`` and ``aria-valuetext``. It keeps the gauge's ``unit``. It doesn't change the ``delta`` text.
 
 The **Campaign share** tab of a Segment uses this template and function. It renders an ``xs`` ring for each Campaign, in the loading state until Mautic returns its share. When the tab opens, or when the Segment view loads with that tab already active, it requests the missing shares and fills each ring with ``Mautic.updateGauge()``.
