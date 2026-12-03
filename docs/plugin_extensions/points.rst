@@ -168,7 +168,7 @@ To let Plugins register their custom Point Triggers, Mautic dispatches a ``Mauti
 
 .. note::
 
-   Mautic doesn't dispatch ``TriggerBuilderEvent`` under ``PointEvents::TRIGGER_ON_BUILD`` or ``mautic.trigger_on_build``, so a subscriber keyed on either receives nothing. Mautic dispatches the other ``PointEvents`` events, such as ``PointEvents::TRIGGER_POST_SAVE``, by their string constants.
+   Mautic doesn't dispatch ``TriggerBuilderEvent`` under ``PointEvents::TRIGGER_ON_BUILD`` or ``mautic.trigger_on_build``, so a subscriber keyed on either receives nothing. When Mautic saves or deletes a Point Action or a Point Trigger, it dispatches the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\PointBundle\Entity\Point`` or ``Mautic\PointBundle\Entity\Trigger``.
 
 .. php:class:: Mautic\PointBundle\Event\TriggerBuilderEvent
 
