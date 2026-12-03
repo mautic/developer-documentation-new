@@ -157,16 +157,8 @@ Mautic dispatches the following AssetBundle events by event class. The classes l
      - Dispatched when Mautic records an Asset download.
    * - ``RemoteAssetBrowseEvent``
      - Dispatched when Mautic lists the files of a remote storage Integration.
-   * - ``AssetPreSaveEvent``
-     - Dispatched before Mautic saves an Asset.
-   * - ``AssetPostSaveEvent``
-     - Dispatched after Mautic saves an Asset.
-   * - ``AssetPreDeleteEvent``
-     - Dispatched before Mautic deletes an Asset.
-   * - ``AssetPostDeleteEvent``
-     - Dispatched after Mautic deletes an Asset.
 
-The save and delete events extend ``AssetEvent``, so a listener method can type-hint ``AssetEvent``.
+To react when Mautic saves or deletes an Asset, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return a ``Mautic\AssetBundle\Entity\Asset``.
 
 .. vale off
 
@@ -265,7 +257,7 @@ LeadBundle events
 
 .. vale on
 
-Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Tag merges, notes, imports, and Contact exports by their event class. Key ``getSubscribedEvents()`` on ``EventClass::class``. The field column events live in the ``Mautic\LeadBundle\Field\Event`` namespace, and the other event classes in the following table live in the ``Mautic\LeadBundle\Event`` namespace:
+Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Tag merges, import batches, and Contact exports by their event class. Key ``getSubscribedEvents()`` on ``EventClass::class``. The field column events live in the ``Mautic\LeadBundle\Field\Event`` namespace, and the other event classes in the following table live in the ``Mautic\LeadBundle\Event`` namespace:
 
 .. list-table::
    :header-rows: 1
@@ -285,10 +277,8 @@ Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Tag m
      - ``AddColumnEvent``, ``AddColumnBackgroundEvent``, ``UpdateColumnEvent``, ``UpdateColumnBackgroundEvent``, ``DeleteColumnEvent``, ``DeleteColumnBackgroundEvent``
    * - Tag merges
      - ``TagPreMergeEvent``, ``TagPostMergeEvent``
-   * - Notes
-     - ``NotePreSaveEvent``, ``NotePostSaveEvent``, ``NotePreDeleteEvent``, ``NotePostDeleteEvent``
    * - Imports
-     - ``ImportInitEvent``, ``ImportMappingEvent``, ``ImportProcessEvent``, ``ImportValidateEvent``, ``ImportPreSaveEvent``, ``ImportPostSaveEvent``, ``ImportPreDeleteEvent``, ``ImportPostDeleteEvent``, ``ImportBatchProcessedEvent``
+     - ``ImportInitEvent``, ``ImportMappingEvent``, ``ImportProcessEvent``, ``ImportValidateEvent``, ``ImportBatchProcessedEvent``
    * - Contact exports
      - ``ContactExportEvent``, ``ContactExportScheduledEvent``, ``ContactExportPrepareFileEvent``, ``ContactExportSendEmailEvent``, ``ContactExportEmailSentEvent``
 
@@ -300,13 +290,12 @@ Several lifecycle events share a base class, so a listener method can type-hint 
 * ``ImportEvent``
 * ``LeadListEvent``
 * ``LeadMergeEvent``
-* ``LeadNoteEvent``
 * ``SaveBatchLeadsEvent``
 * ``TagMergeEvent``
 
 Mautic creates a separate event object for the events before and after a save, delete, or merge. A value that a listener stores on the earlier event object isn't available to listeners of the later one. Both events receive the same entity, such as the same ``Lead``, so changes that a listener makes to the entity carry over to the later event.
 
-To react when Mautic saves or deletes a Contact, a Custom Field, a Tag, or a Contact's device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your listener handles, such as a ``Mautic\LeadBundle\Entity\Lead`` or a ``Mautic\LeadBundle\Entity\LeadField``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+To react when Mautic saves or deletes a Contact, a Custom Field, a Contact note, an import, a Tag, or a Contact's device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your listener handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
 
 ``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
 
@@ -445,15 +434,19 @@ Some Mautic models don't define save and delete events of their own. For these m
 
 Mautic dispatches these events for entities including the following:
 
+* ``Mautic\AssetBundle\Entity\Asset``
+* ``Mautic\CampaignBundle\Entity\Campaign``
 * ``Mautic\CategoryBundle\Entity\Category``
 * ``Mautic\ChannelBundle\Entity\Message``
 * ``Mautic\DynamicContentBundle\Entity\DynamicContent``
 * ``Mautic\EmailBundle\Entity\Email``
 * ``Mautic\FormBundle\Entity\Field``
 * ``Mautic\FormBundle\Entity\Form``
+* ``Mautic\LeadBundle\Entity\Import``
 * ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
 * ``Mautic\LeadBundle\Entity\LeadField``
+* ``Mautic\LeadBundle\Entity\LeadNote``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
 * ``Mautic\PageBundle\Entity\Page``
@@ -461,6 +454,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\PointBundle\Entity\Point``
 * ``Mautic\PointBundle\Entity\Trigger``
 * ``Mautic\ReportBundle\Entity\Report``
+* ``Mautic\SmsBundle\Entity\Sms``
 * ``Mautic\StageBundle\Entity\Stage``
 * ``Mautic\UserBundle\Entity\Role``
 * ``Mautic\UserBundle\Entity\User``
