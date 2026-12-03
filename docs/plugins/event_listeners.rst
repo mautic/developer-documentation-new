@@ -117,10 +117,7 @@ Mautic dispatches most events by the event object alone, following the Symfony c
 
 A subscriber keyed on a name that Mautic doesn't dispatch under receives nothing, and Mautic doesn't raise an error or write a log entry. Some ``*Events`` classes define a constant for an event that Mautic dispatches by class, for example ``StageEvents::STAGE_ON_BUILD`` for ``StageBuilderEvent``. Key subscribers for these events on the event class, not on the constant.
 
-Mautic dispatches the following events under a string event name, so key their subscribers on the constant from the bundle's ``*Events`` class:
-
-* The save and delete events that share one event class across several event names, such as ``FormEvents::FORM_POST_SAVE`` and ``StageEvents::STAGE_POST_SAVE``.
-* The events that a bundle or Plugin names when it registers a Campaign action, condition, or decision, a Form submit action or Form Field validation, or a Point Trigger event. Mautic dispatches these events under the ``eventName`` or ``batchEventName`` value from the registration.
+Mautic dispatches the events that a bundle or Plugin names when it registers a Campaign action, condition, or decision, a Form submit action or Form Field validation, or a Point Trigger event under a string event name. Mautic dispatches these events under the ``eventName`` or ``batchEventName`` value from the registration, so key their subscribers on that value.
 
 To list the listeners registered for an event, run ``bin/console debug:event-dispatcher`` with the event class:
 
@@ -235,7 +232,7 @@ Mautic dispatches the following FormBundle events by event class. The classes li
 
 ``FormEvents`` defines the ``FORM_ON_SUBMIT``, ``FORM_ON_BUILD``, ``ON_OBJECT_COLLECT``, and ``ON_FIELD_COLLECT`` constants, but Mautic doesn't dispatch these events under them. The ``FORM_ON_SUBMIT`` string value, ``mautic.form_on_submit``, is the Webhook event type for Form submissions, so Webhook configuration uses that string.
 
-Mautic dispatches the Form and Form Field save and delete events under ``FormEvents`` constants, such as ``FormEvents::FORM_POST_SAVE``.
+When Mautic saves or deletes a Form or Form Field, it dispatches the generic entity events described in :ref:`Entity save and delete events <entity save and delete events>`.
 
 .. vale off
 
@@ -414,7 +411,7 @@ Mautic dispatches the following events by event class:
    * - ``Mautic\StatsBundle\Event\AggregateStatRequestEvent``
      - Dispatched when Mautic fetches aggregate statistics for a date range.
 
-MauticFocusBundle is a Plugin under ``plugins/``, so its event classes use the ``MauticPlugin`` top-level namespace. Mautic dispatches the Stage save and delete events under ``StageEvents`` constants, such as ``StageEvents::STAGE_POST_SAVE``, and the Focus Item save and delete events under ``FocusEvents`` constants, such as ``FocusEvents::POST_SAVE``. Mautic dispatches the Focus Item token replacement event by its class, ``MauticPlugin\MauticFocusBundle\Event\FocusTokenReplacementEvent``.
+MauticFocusBundle is a Plugin under ``plugins/``, so its event classes use the ``MauticPlugin`` top-level namespace. When Mautic saves or deletes a Stage or Focus Item, it dispatches the generic entity events described in :ref:`Entity save and delete events <entity save and delete events>`. Mautic dispatches the Focus Item token replacement event by its class, ``MauticPlugin\MauticFocusBundle\Event\FocusTokenReplacementEvent``.
 
 .. _entity save and delete events:
 
@@ -440,21 +437,37 @@ Some Mautic models don't define save and delete events of their own. For these m
 
 Mautic dispatches these events for entities including the following:
 
+* ``Mautic\CategoryBundle\Entity\Category``
+* ``Mautic\ChannelBundle\Entity\Message``
+* ``Mautic\DynamicContentBundle\Entity\DynamicContent``
 * ``Mautic\EmailBundle\Entity\Email``
+* ``Mautic\FormBundle\Entity\Field``
+* ``Mautic\FormBundle\Entity\Form``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
+* ``Mautic\PageBundle\Entity\Page``
+* ``Mautic\PointBundle\Entity\Group``
+* ``Mautic\PointBundle\Entity\Point``
+* ``Mautic\PointBundle\Entity\Trigger``
+* ``Mautic\ReportBundle\Entity\Report``
+* ``Mautic\StageBundle\Entity\Stage``
 * ``Mautic\UserBundle\Entity\Role``
 * ``Mautic\UserBundle\Entity\User``
 * ``Mautic\WebhookBundle\Entity\Webhook``
+* ``MauticPlugin\MauticFocusBundle\Entity\Focus``
 
-Models that dispatch save and delete events of their own, such as ``Mautic\FormBundle\Model\FormModel``, ``Mautic\PageBundle\Model\PageModel``, and ``Mautic\LeadBundle\Model\LeadModel``, dispatch only those events and not the generic ones.
+Models that dispatch save and delete events of their own, such as ``Mautic\LeadBundle\Model\LeadModel`` and ``Mautic\LeadBundle\Model\CompanyModel``, dispatch only those events and not the generic ones.
 
 All four events extend ``Mautic\CoreBundle\Event\AbstractEntityEvent``, which provides these methods:
 
 * ``getEntity()`` returns the entity that Mautic saves or deletes.
 * ``isNew()`` returns ``true`` when Mautic saves a new entity.
 * ``getChanges()`` returns the changes recorded on the entity.
+* ``addDependencyError()`` records a message that explains why Mautic can't delete the entity.
+* ``getDependencyErrors()`` returns the messages that listeners recorded.
+
+``getEntity()`` is the only method that returns the entity, and the event has no setter, so an ``EntityPreSave`` listener changes the entity it receives in place rather than replacing it. To stop a delete, for example because other items still use the entity, call ``addDependencyError()`` in an ``EntityPreDelete`` listener. Mautic then doesn't delete the entity and throws a ``Mautic\CoreBundle\Exception\DeleteEntityDependencyException`` that carries the messages. When a User deletes several entities at once, Mautic skips each entity that has a dependency error, deletes the others, and then throws a ``Mautic\CoreBundle\Exception\DeleteEntitiesDependencyException``.
 
 A listener receives these events for every entity type that uses them, so test the class of the entity and return early when it isn't the one your Plugin handles. The event Mautic dispatches after a save or delete is a separate object from the one it dispatches before it, but it carries over the changes the earlier event recorded, so ``getChanges()`` returns the same changes in both. Other values that a listener sets on the earlier event aren't available on the later one. After a delete, the entity's ``deletedId`` property holds the ID it had before Mautic deleted it.
 
