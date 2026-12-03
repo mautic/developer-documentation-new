@@ -28,8 +28,9 @@ Mautic leverages Symfony's EventDispatcher to execute and communicate various ac
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\LeadBundle\Event\LeadPostDeleteEvent;
-    use Mautic\LeadBundle\Event\LeadPostSaveEvent;
+    use Mautic\CoreBundle\Event\EntityPostDelete;
+    use Mautic\CoreBundle\Event\EntityPostSave;
+    use Mautic\LeadBundle\Entity\Lead;
     use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
     final class LeadSubscriber implements EventSubscriberInterface
@@ -37,21 +38,27 @@ Mautic leverages Symfony's EventDispatcher to execute and communicate various ac
         public static function getSubscribedEvents(): array
         {
             return [
-                LeadPostSaveEvent::class   => ['onLeadPostSave', 0],
-                LeadPostDeleteEvent::class => ['onLeadDelete', 0],
+                EntityPostSave::class   => ['onLeadPostSave', 0],
+                EntityPostDelete::class => ['onLeadDelete', 0],
             ];
         }
 
-        public function onLeadPostSave(LeadPostSaveEvent $event): void
+        public function onLeadPostSave(EntityPostSave $event): void
         {
-            $lead = $event->getLead();
+            $lead = $event->getEntity();
+            if (!$lead instanceof Lead) {
+                return;
+            }
 
             // do something
         }
 
-        public function onLeadDelete(LeadPostDeleteEvent $event): void
+        public function onLeadDelete(EntityPostDelete $event): void
         {
-            $lead = $event->getLead();
+            $lead = $event->getEntity();
+            if (!$lead instanceof Lead) {
+                return;
+            }
 
             $deletedId = $lead->deletedId;
 
@@ -80,15 +87,19 @@ Instead of implementing ``Symfony\Component\EventDispatcher\EventSubscriberInter
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\LeadBundle\Event\LeadPostSaveEvent;
+    use Mautic\CoreBundle\Event\EntityPostSave;
+    use Mautic\LeadBundle\Entity\Lead;
     use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
     final class LeadListener
     {
-        #[AsEventListener(event: LeadPostSaveEvent::class)]
-        public function onLeadPostSave(LeadPostSaveEvent $event): void
+        #[AsEventListener(event: EntityPostSave::class)]
+        public function onLeadPostSave(EntityPostSave $event): void
         {
-            $lead = $event->getLead();
+            $lead = $event->getEntity();
+            if (!$lead instanceof Lead) {
+                return;
+            }
 
             // do something
         }
@@ -254,7 +265,7 @@ LeadBundle events
 
 .. vale on
 
-Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custom Fields, Tag merges, notes, imports, and Contact exports by their event class. Key ``getSubscribedEvents()`` on ``EventClass::class``. The field column events live in the ``Mautic\LeadBundle\Field\Event`` namespace, and the other event classes in the following table live in the ``Mautic\LeadBundle\Event`` namespace:
+Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Tag merges, notes, imports, and Contact exports by their event class. Key ``getSubscribedEvents()`` on ``EventClass::class``. The field column events live in the ``Mautic\LeadBundle\Field\Event`` namespace, and the other event classes in the following table live in the ``Mautic\LeadBundle\Event`` namespace:
 
 .. list-table::
    :header-rows: 1
@@ -263,15 +274,13 @@ Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custo
    * - Area
      - Event classes
    * - Contacts
-     - ``LeadPreSaveEvent``, ``LeadPostSaveEvent``, ``LeadPreDeleteEvent``, ``LeadPostDeleteEvent``, ``LeadPreBatchSaveEvent``, ``LeadPostBatchSaveEvent``, ``LeadPreMergeEvent``, ``LeadPostMergeEvent``, ``LeadIdentifiedEvent``, ``LeadChangeEvent``, ``LeadUtmTagsEvent``, ``LeadChangeCompanyEvent``, ``CategoryChangeEvent``, ``ChannelSubscriptionChange``, ``DoNotContactAddEvent``, ``DoNotContactRemoveEvent``, ``PointsChangeEvent``, ``ContactIdentificationEvent``, ``LeadTimelineEvent``, ``LeadBuildSearchEvent``
+     - ``LeadPreBatchSaveEvent``, ``LeadPostBatchSaveEvent``, ``LeadPreMergeEvent``, ``LeadPostMergeEvent``, ``LeadIdentifiedEvent``, ``LeadChangeEvent``, ``LeadUtmTagsEvent``, ``LeadChangeCompanyEvent``, ``CategoryChangeEvent``, ``ChannelSubscriptionChange``, ``DoNotContactAddEvent``, ``DoNotContactRemoveEvent``, ``PointsChangeEvent``, ``ContactIdentificationEvent``, ``LeadTimelineEvent``, ``LeadBuildSearchEvent``
    * - Companies
      - ``CompanyPreSaveEvent``, ``CompanyPostSaveEvent``, ``CompanyPreDeleteEvent``, ``CompanyPostDeleteEvent``, ``CompanySoftDeleteEvent``, ``CompanyPreMergeEvent``, ``CompanyPostMergeEvent``, ``CompanyBuildSearchEvent``
    * - Segments
      - ``ListPreSaveEvent``, ``ListPostSaveEvent``, ``ListPreUnpublishEvent``, ``ListPreDeleteEvent``, ``ListDeleteEvent``, ``ListPostDeleteEvent``, ``ListChangeEvent``, ``ListBatchChangeEvent``, ``ListPreProcessListEvent``
    * - Segment filters
      - ``LeadListFiltersChoicesEvent``, ``LeadListFilteringEvent``, ``LeadListFiltersOperatorsEvent``, ``LeadListFiltersDecoratorDelegateEvent``, ``LeadListMergeFiltersEvent``, ``LeadListQueryBuilderGeneratedEvent``, ``SegmentOperatorQueryBuilderEvent``, ``SegmentDictionaryGenerationEvent``, ``FormAdjustmentEvent``, ``TypeOperatorsEvent``, ``FieldOperatorsEvent``, ``ListFieldChoicesEvent``
-   * - Custom Fields
-     - ``FieldPreSaveEvent``, ``FieldPostSaveEvent``, ``FieldPreDeleteEvent``, ``FieldPostDeleteEvent``
    * - Field columns
      - ``AddColumnEvent``, ``AddColumnBackgroundEvent``, ``UpdateColumnEvent``, ``UpdateColumnBackgroundEvent``, ``DeleteColumnEvent``, ``DeleteColumnBackgroundEvent``
    * - Tag merges
@@ -283,13 +292,12 @@ Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custo
    * - Contact exports
      - ``ContactExportEvent``, ``ContactExportScheduledEvent``, ``ContactExportPrepareFileEvent``, ``ContactExportSendEmailEvent``, ``ContactExportEmailSentEvent``
 
-Several lifecycle events share a base class, so a listener method can type-hint the base class. For example, ``LeadPreSaveEvent`` and ``LeadPostSaveEvent`` both extend ``LeadEvent``. The following base classes are abstract, so code that creates one of these events, such as a Plugin test, creates the matching subclass from the preceding table:
+Several lifecycle events share a base class, so a listener method can type-hint the base class. For example, ``LeadPreMergeEvent`` and ``LeadPostMergeEvent`` both extend ``LeadMergeEvent``. The following base classes are abstract, so code that creates one of these events, such as a Plugin test, creates the matching subclass from the preceding table:
 
 * ``CompanyEvent``
 * ``CompanyMergeEvent``
 * ``ContactExportSchedulerEvent``
 * ``ImportEvent``
-* ``LeadFieldEvent``
 * ``LeadListEvent``
 * ``LeadMergeEvent``
 * ``LeadNoteEvent``
@@ -298,9 +306,9 @@ Several lifecycle events share a base class, so a listener method can type-hint 
 
 Mautic creates a separate event object for the events before and after a save, delete, or merge. A value that a listener stores on the earlier event object isn't available to listeners of the later one. Both events receive the same entity, such as the same ``Lead``, so changes that a listener makes to the entity carry over to the later event.
 
-To react when Mautic saves or deletes a Tag or a Contact's device, subscribe to the generic entity events described in :ref:`Entity save and delete events <entity save and delete events>`.
+To react when Mautic saves or deletes a Contact, a Custom Field, a Tag, or a Contact's device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your listener handles, such as a ``Mautic\LeadBundle\Entity\Lead`` or a ``Mautic\LeadBundle\Entity\LeadField``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
 
-To dispatch a Custom Field event from your own code, pass the ``LeadFieldEvent`` subclass to ``Mautic\LeadBundle\Field\Dispatcher\FieldSaveDispatcher::dispatchEvent()``. When no listener subscribes to the event class, ``dispatchEvent()`` throws ``Mautic\LeadBundle\Exception\NoListenerException``, so catch that exception in your code.
+``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
 
 The following ``LeadEvents`` constants hold Webhook event types. Mautic doesn't dispatch events under these names, so subscribe to the event class:
 
@@ -311,9 +319,9 @@ The following ``LeadEvents`` constants hold Webhook event types. Mautic doesn't 
    * - Webhook event type constant
      - Event class to subscribe to
    * - ``LEAD_POST_SAVE``
-     - ``LeadPostSaveEvent``
+     - ``Mautic\CoreBundle\Event\EntityPostSave``
    * - ``LEAD_POST_DELETE``
-     - ``LeadPostDeleteEvent``
+     - ``Mautic\CoreBundle\Event\EntityPostDelete``
    * - ``LEAD_POINTS_CHANGE``
      - ``PointsChangeEvent``
    * - ``LEAD_COMPANY_CHANGE``
@@ -443,7 +451,9 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\EmailBundle\Entity\Email``
 * ``Mautic\FormBundle\Entity\Field``
 * ``Mautic\FormBundle\Entity\Form``
+* ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
+* ``Mautic\LeadBundle\Entity\LeadField``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
 * ``Mautic\PageBundle\Entity\Page``
@@ -457,7 +467,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\WebhookBundle\Entity\Webhook``
 * ``MauticPlugin\MauticFocusBundle\Entity\Focus``
 
-Models that dispatch save and delete events of their own, such as ``Mautic\LeadBundle\Model\LeadModel`` and ``Mautic\LeadBundle\Model\CompanyModel``, dispatch only those events and not the generic ones.
+Models that dispatch save and delete events of their own, such as ``Mautic\LeadBundle\Model\CompanyModel``, dispatch only those events and not the generic ones.
 
 All four events extend ``Mautic\CoreBundle\Event\AbstractEntityEvent``, which provides these methods:
 
