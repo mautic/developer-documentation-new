@@ -192,7 +192,7 @@ POST parameters
      - string
      - **Required.**
 
-       Field Group name. Can only contain letters, numbers, spaces, and symbols such as ``+``, ``$``, or ``€``. Punctuation such as hyphens, underscores, and periods isn't allowed
+       Field Group name. Can only contain letters, numbers, spaces, and symbols such as ``+``, ``$``, or ``€``. Punctuation such as hyphens, underscores, and periods isn't allowed. The name must be unique. It also can't match the name or alias of a built-in group, such as ``Personal`` or ``core``, in any letter case
    * - ``description``
      - string or null
      - Field Group description
@@ -205,7 +205,7 @@ Response
 
 * Returns ``201 Created`` when the request successfully creates a Field Group.
 
-When the ``name`` is missing, the endpoint returns a validation error response.
+When the ``name`` is missing, already belongs to another Field Group, or matches a built-in group, the endpoint returns a validation error response.
 
 Properties
 ----------
