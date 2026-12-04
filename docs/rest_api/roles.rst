@@ -221,7 +221,7 @@ Query parameters
      - Returns only Roles whose ``isPublished`` value is ``true``
    * - ``minimal``
      - boolean
-     - Returns the minimal set of Role properties. This set includes every Role property, so the response is the same as without ``minimal``
+     - Accepted for consistency with other list endpoints. It doesn't change the Roles in the response
 
 .. note::
 
@@ -565,6 +565,10 @@ HTTP request
 
 When an ID doesn't exist or the User lacks permission for one Role, Mautic still updates the other Roles in the request.
 
+.. warning::
+
+   Include ``isAdmin`` in every Role object of a ``PUT`` request. When an object leaves out ``isAdmin``, the request fails with ``500 Internal Server Error``, but Mautic has already saved the Roles listed before that object.
+
 POST parameters
 ---------------
 
@@ -669,15 +673,15 @@ Mautic skips IDs of Roles that don't exist. The response doesn't list them.
 
 .. warning::
 
-   Mautic deletes the Roles in the order of ``ids``. When it reaches a Role that has Users, the request stops and returns ``428 Precondition Required``. The Roles before it in ``ids`` are already deleted, and the Roles after it aren't deleted. Assign those Users to another Role before you delete the Role.
+   Include only IDs of Roles that have no Users assigned. When the request reaches a Role that still has Users, it fails with ``428 Precondition Required``, and the error message names that Role. Mautic has already deleted the Roles listed before that Role, and doesn't delete that Role or the Roles listed after it.
 
 Response
 ========
 
 * Returns ``200 OK`` when the request completes.
-* Returns ``428 Precondition Required`` when one of the Roles has Users.
+* Returns ``428 Precondition Required`` when a Role in the request still has Users assigned.
 
-The response contains a ``roles`` array with the data of the Roles that the request found, similar to :ref:`Get Role <get Role response>`. When the request can't delete a Role, for example because the User lacks permission, the ``roles`` array still lists that Role. The response also contains an ``errors`` object.
+The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When you don't have permission to delete a Role, Mautic doesn't delete it. The ``roles`` array still lists that Role, and the response also contains an ``errors`` object with a ``403`` error for it.
 
 Properties
 ----------
