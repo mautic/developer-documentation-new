@@ -681,6 +681,8 @@ Response
 
 The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`.
 
+When you don't have the ``user:roles:delete`` permission, the request still returns ``200 OK`` and doesn't delete any Role. The ``roles`` array lists the requested Roles, and the response also contains an ``errors`` object with a ``403`` error for each Role.
+
 Properties
 ----------
 
