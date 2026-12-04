@@ -104,7 +104,17 @@ Implement the interfaces for the capabilities your provider supports. The exampl
 Registering the transport
 ==========================
 
-Register the transport as a Symfony service in your Plugin's ``Config/services.php`` and tag it ``mautic.sms_transport``. Implementing ``TransportInterface`` doesn't tag the service for you, so you must declare the tag explicitly. The ``SmsTransportPass`` compiler pass then collects every service carrying this tag, and the ``integrationAlias`` tag argument sets the name shown in the UI.
+Register the transport as a Symfony service in your Plugin's ``Config/services.php`` and tag it ``mautic.sms_transport``. Implementing ``TransportInterface`` doesn't tag the service for you, so you must declare the tag explicitly. The ``SmsTransportPass`` compiler pass then collects every service carrying this tag.
+
+The ``integrationAlias`` tag argument is the name of the Plugin's Integration. Mautic looks up the Integration with this name and offers the transport only when that Integration is active. If you omit the argument, Mautic uses the service ID, which doesn't match an Integration.
+
+The Integration name is the filename of the Plugin's ``Integration/*Integration.php`` class without the ``Integration`` suffix. For example, ``Integration/HelloWorldIntegration.php`` has the name ``HelloWorld``. The SMS settings list the transport by its service ID, translated if a translation exists.
+
+.. note::
+
+   Mautic skips its default service loading for a Plugin that has a ``Config/services.php`` file. The Plugin needs a Dependency Injection Extension class that loads the file. See :ref:`Plugins/Autowiring:Autowiring`.
+
+The following example loads the Plugin's namespace to keep the Plugin's other services registered, then tags the transport:
 
 .. code-block:: php
 
@@ -113,6 +123,7 @@ Register the transport as a Symfony service in your Plugin's ``Config/services.p
 
    declare(strict_types=1);
 
+   use Mautic\CoreBundle\DependencyInjection\MauticCoreExtension;
    use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
    return function (ContainerConfigurator $configurator): void {
@@ -122,8 +133,11 @@ Register the transport as a Symfony service in your Plugin's ``Config/services.p
            ->autoconfigure()
            ->public();
 
+       $services->load('MauticPlugin\\HelloWorldBundle\\', '../')
+           ->exclude('../{'.implode(',', MauticCoreExtension::DEFAULT_EXCLUDES).'}');
+
        $services->set(\MauticPlugin\HelloWorldBundle\Sms\Transport\HelloWorldTransport::class)
-           ->tag('mautic.sms_transport', ['integrationAlias' => 'Hello World SMS']);
+           ->tag('mautic.sms_transport', ['integrationAlias' => 'HelloWorld']);
    };
 
 To handle delivery callbacks from your provider, register a callback handler service with the ``mautic.sms_callback_handler`` tag. Mautic's built-in :xref:`Twilio transport source` is a useful reference for a complete transport and callback implementation.

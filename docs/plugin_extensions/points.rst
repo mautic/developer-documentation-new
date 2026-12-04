@@ -197,7 +197,7 @@ Registering a Custom Point Trigger
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\CoreBundle\Factory\MauticFactory;
+    use Mautic\LeadBundle\Entity\Lead;
     use Mautic\PointBundle\Event\TriggerBuilderEvent;
     use MauticPlugin\HelloWorldBundle\Form\Type\TriggerChoiceType;
     use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -223,9 +223,11 @@ Registering a Custom Point Trigger
             $event->addEvent('campaign.changecampaign', $changeLists);
         }
 
-        public static function updatePointsOnBuild($config, $lead, MauticFactory $factory): bool
+        public static function updatePointsOnBuild(array $config, Lead $lead): bool
         {
             // Add custom code to do some action.
+
+            return true;
         }
     }
 
@@ -274,8 +276,8 @@ Custom Point Trigger definition
     * - ``callback``
       - REQUIRED unless you set ``eventName``
       - mixed
-      - Static callback function used to execute the custom action. Provide this or an ``eventName`` key.
+      - Static callback function used to execute the custom action. Provide this or an ``eventName`` key. Mautic matches the callback's parameters by name and passes ``$event`` as the Trigger Event array, ``$lead`` as the Contact, and ``$config`` as the Trigger Event's properties. Any other parameter receives ``null``, so don't type-hint a parameter such as ``MauticFactory`` that isn't one of these. The callback returns ``true`` when the action succeeded.
     * - ``eventName``
       - REQUIRED unless you set ``callback``
       - string
-      - Name of the event Mautic dispatches with a ``Mautic\PointBundle\Event\TriggerExecutedEvent`` to run the custom action.
+      - Name of the event Mautic dispatches with a ``Mautic\PointBundle\Event\TriggerExecutedEvent`` to run the custom action. The listener must call ``setSucceded()`` or ``setFailed()`` on the event. If it calls neither, ``getResult()`` returns ``null``, Mautic treats the execution as failed, and it doesn't record the Trigger Event for the Contact.

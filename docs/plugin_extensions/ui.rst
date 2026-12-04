@@ -357,7 +357,7 @@ Defining button locations
         <ul class="dropdown-menu dropdown-menu-end" role="menu">
     {% endset %}
 
-    {{ buttonReset('custom_location') }}
+    {{ buttonReset('custom_location', constant('Mautic\\CoreBundle\\Twig\\Helper\\ButtonHelper::TYPE_BUTTON_DROPDOWN')) }}
     {{ buttonsRender(dropdownOpenHtml, '</ul>')|raw }}
 
 
@@ -377,7 +377,9 @@ There are three types of button groups supported:
     *   - ``\Mautic\CoreBundle\Twig\Helper\ButtonHelper::TYPE_GROUP``
         - A group of buttons side by side.
 
-Drop-downs require the wrapping HTML to pass to the ``buttonsRender`` Twig function.
+``buttonReset`` takes the location as its first argument and the group type as its second argument. The group type defaults to ``TYPE_GROUP``, so pass ``TYPE_BUTTON_DROPDOWN`` as shown in the preceding example to render a drop-down.
+
+Only ``TYPE_BUTTON_DROPDOWN`` uses the HTML you pass to ``buttonsRender``. Mautic inserts the opening HTML after the primary buttons and, when it does, appends the closing HTML after the last button. ``TYPE_DROPDOWN`` and ``TYPE_GROUP`` ignore these arguments. For ``TYPE_DROPDOWN``, Mautic renders each button inside an ``<li>`` element, so your template provides the surrounding menu markup.
 
 Injecting custom content
 ************************

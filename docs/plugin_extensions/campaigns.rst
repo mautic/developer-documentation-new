@@ -312,7 +312,7 @@ Registering a Campaign Decision
 
         public function onCampaignBuild(CampaignBuilderEvent $event): void
         {
-            $event->addCondition(
+            $event->addDecision(
                 self::TYPE,
                 [
                     'label'       => 'helloworld.campaign.event.decision',
@@ -1025,9 +1025,9 @@ Run the export command from the Mautic installation:
 
 .. code-block:: bash
 
-   bin/console mautic:entity:export --entity=campaign --id=*{<campaign_id>}* --zip-file
+   bin/console mautic:entity:export --entity=campaign --id=123 --zip-file
 
-By default, Mautic writes ``entity_data.zip`` to the system's temp directory. Pass ``--path`` to choose a different directory, or ``--json-only`` to print the JSON payload to the console instead of writing a ZIP file.
+Replace ``123`` with the ID of the Campaign to export. By default, Mautic writes ``entity_data.zip`` to the system's temp directory. Pass ``--path`` to choose a different directory, or ``--json-only`` to print the JSON payload to the console instead of writing a ZIP file.
 
 Options
 -------
@@ -1059,9 +1059,9 @@ Exporting via API
 Endpoint
 --------
 
-``GET https://{your-mautic-domain}/api/campaigns/export/{*<campaign_id>*}``
+``GET https://{your-mautic-domain}/api/campaigns/export/{campaign_id}``
 
-The final part of the URL, ``{*<campaign_id>*}``, specifies the ID of the campaign to be exported.
+The final part of the URL, ``{campaign_id}``, specifies the ID of the Campaign to export.
 
 Please see :xref:`Mautic REST API Authentication`\* for authentication details.
 
@@ -1077,8 +1077,8 @@ Please see :xref:`Mautic REST API Authentication`\* for authentication details.
 
 .. code-block:: bash
 
-   curl --location 'https://{*your-mautic-domain*}/api/campaigns/export/{*<campaign_id>*}' \
-      --header 'Authorization: Bearer *<your_actual_access_token>*'
+   curl --location 'https://{your-mautic-domain}/api/campaigns/export/{campaign_id}' \
+      --header 'Authorization: Bearer {access_token}'
 
 .. vale off
 

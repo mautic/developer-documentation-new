@@ -55,7 +55,7 @@ To add a custom Form Field, use the ``$event->addFormField($identifier, $paramet
     * - ``formTheme``
       - Optional
       - string
-      - Theme directory to customize the ``formType``'s view
+      - Twig template path that customizes the ``formType``'s view, for example ``@HelloWorld/FormTheme/Field/_customfield_widget.html.twig``. Mautic passes it to Twig's renderer, so it must be a Twig template and not a directory.
     * - ``valueFilter``
       - Optional
       - mixed
@@ -121,7 +121,7 @@ To add an action, use the ``$event->addSubmitAction($identifier, $parameters)`` 
     * - ``formTheme``
       - Optional
       - string
-      - Theme to customize elements for ``formType``
+      - Twig template path that customizes the elements of the ``formType``, for example ``@HelloWorld/FormTheme/SubmitAction/_submit_action_widget.html.twig``
     * - ``template``
       - Optional
       - string
@@ -234,7 +234,7 @@ Example code
                     
                     // Form service for custom config options
                     'formType'    => 'helloworld_worlds',
-                    'formTheme'   => 'HelloWorldBundle:FormTheme\SubmitAction',
+                    'formTheme'   => '@HelloWorld/FormTheme/SubmitAction/_submit_action_widget.html.twig',
                     
                     // Callback method to be executed after the submission
                     'eventName'    => HelloWorldEvents::ON_FORM_SUBMISSION
@@ -249,10 +249,11 @@ Example code
             * In all other cases, you can simply listen to FormEvents::ON_FORM_VALIDATE as shown in onFormValidate() below.
             */
             $event->addValidator(
-                'helloworld.customfield',
+                'helloworld.customfield.validator',
                 [
                     'eventName' => HelloWorldEvents::ON_FORM_CUSTOM_FIELD_VALIDATION,
                     // Optional - otherwise all fields will be sent through this listener for validation
+                    // The validator key must differ from the field key. Mautic throws an InvalidArgumentException if it matches a registered field
                     'fieldType' => 'helloworld.customfield',
                     // Optional - otherwise just default required option should be generated to validation tab
                     'formType' => \MauticPlugin\HelloWorldBundle\Form\Type\HelloWorldType::class

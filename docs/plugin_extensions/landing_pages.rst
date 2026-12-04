@@ -18,7 +18,7 @@ There are two ways to extend Landing Pages:
 * Landing Page tokens used to insert Dynamic Content into a Landing Page
 * A/B test winning criteria
 
-Both use the ``Mautic\PageBundle\Event\PageBuilderEvent`` event, and the tokens example below also handles ``PageDisplayEvent``. Key ``getSubscribedEvents()`` on ``PageBuilderEvent::class`` and ``PageDisplayEvent::class``. Read more about :ref:`Plugins/event_listeners:Event listeners`.
+Both use the ``Mautic\PageBundle\Event\PageBuilderEvent`` event. The tokens example below also handles ``PageDisplayEvent``, and the A/B test winner example handles ``Mautic\CoreBundle\Event\DetermineWinnerEvent``. Key ``getSubscribedEvents()`` on ``PageBuilderEvent::class`` and ``PageDisplayEvent::class``, and on your own event name for ``DetermineWinnerEvent``. Read more about :ref:`Plugins/event_listeners:Event listeners`.
 
 .. vale off
 
@@ -34,12 +34,12 @@ Landing Page tokens get handled exactly the same as :ref:`Email tokens<component
 Page A/B test winner criteria
 *****************************
 
-Custom Landing Page A/B test winner criteria get handled exactly the same as :ref:`Email A/B testing`, except the ``callback`` function receives the following arguments:
+Custom Landing Page A/B test winner criteria get handled exactly the same as :ref:`Email A/B testing`. Register the criteria with ``addAbTestWinnerCriteria()``, using the required ``group``, ``label``, and ``event`` keys. Mautic dispatches ``DetermineWinnerEvent`` under the event name you set in ``event``. For a Landing Page, ``$event->getParameters()`` returns the following keys:
 
-* ``Mautic\PageBundle\Entity\Page $page``
-* ``Mautic\PageBundle\Entity\Page $parent``
-
-``$children`` is an ArrayCollection of Page entities as well.
+* ``page`` - the ``Mautic\PageBundle\Entity\Page`` that Mautic is displaying
+* ``parent`` - the parent ``Mautic\PageBundle\Entity\Page``
+* ``children`` - the child Page variants
+* ``properties`` - the A/B test settings of the variants
 
 .. vale on
 
@@ -54,21 +54,19 @@ Below is an example of both Landing Page Tokens and Landing Page A/B Test Winner
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\CoreBundle\Helper\TemplatingHelper;
     use Mautic\PageBundle\Event\PageBuilderEvent;
     use Mautic\PageBundle\Event\PageDisplayEvent;
+    use MauticPlugin\HelloWorldBundle\HelloWorldEvents;
     use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+    use Twig\Environment;
 
     class PageSubscriber implements EventSubscriberInterface
     {
-        private TemplatingHelper $templating;
-
-        public function __construct(TemplatingHelper $templating)
+        public function __construct(private Environment $twig)
         {
-            $this->templating = $templating;
         }
 
-        static public function getSubscribedEvents()
+        public static function getSubscribedEvents(): array
         {
             return [
                 PageBuilderEvent::class => ['onPageBuild', 0],
@@ -94,8 +92,8 @@ Below is an example of both Landing Page Tokens and Landing Page A/B Test Winner
                     // Label for this specific a/b test winning criteria
                     'label'    => 'plugin.helloworld.pagetokens.',
 
-                    // Static callback function that will be used to determine the winner
-                    'callback' => '\MauticPlugin\HelloWorldBundle\Helper\AbTestHelper::determinePlanetVisitWinner'
+                    // Event that Mautic dispatches to determine the winner
+                    'event'    => HelloWorldEvents::ON_DETERMINE_PLANET_VISIT_WINNER,
                 )
             );
         }
@@ -111,12 +109,51 @@ Below is an example of both Landing Page Tokens and Landing Page A/B Test Winner
             // Search and replace tokens
             $content = str_replace(
                 '{helloworld.token}',
-                $this->templating->render('HelloWorldBundle:SubscribedEvents\PageToken:token.html.php'),
+                $this->twig->render('@HelloWorld/SubscribedEvents/PageToken/token.html.twig'),
                 $content
             );
 
             // Set updated content
             $event->setContent($content);
+        }
+    }
+
+The following subscriber determines the winner when a User views the A/B test results for the Landing Page:
+
+.. code-block:: php
+
+    <?php
+    // plugins/HelloWorldBundle/EventListener/PlanetVisitWinnerSubscriber.php
+
+    declare(strict_types=1);
+
+    namespace MauticPlugin\HelloWorldBundle\EventListener;
+
+    use Mautic\CoreBundle\Event\DetermineWinnerEvent;
+    use MauticPlugin\HelloWorldBundle\HelloWorldEvents;
+    use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+    final class PlanetVisitWinnerSubscriber implements EventSubscriberInterface
+    {
+        public static function getSubscribedEvents(): array
+        {
+            return [
+                HelloWorldEvents::ON_DETERMINE_PLANET_VISIT_WINNER => ['onDeterminePlanetVisitWinner', 0],
+            ];
+        }
+
+        public function onDeterminePlanetVisitWinner(DetermineWinnerEvent $event): void
+        {
+            $parameters = $event->getParameters();
+
+            /** @var \Mautic\PageBundle\Entity\Page $parent */
+            $parent   = $parameters['parent'];
+            $children = $parameters['children'];
+
+            // Compare $parent and $children using your own logic, then return the IDs of the winners.
+            $event->setAbTestResults([
+                'winners' => [$parent->getId()],
+            ]);
         }
     }
 
@@ -256,6 +293,10 @@ Each Preference Center slot accepts label attributes that override the default t
 
 .. vale on
 
+.. note::
+
+   The ``channelfrequency`` slot doesn't support label overrides on a live Preference Center. On a live Preference Center, the slot builds its labels from the Contact's frequency settings and Mautic's translations. It ignores any ``channelfrequency`` parameters. The slot uses the ``channelfrequency`` label attributes only in the Landing Page preview. To change these labels on a live Preference Center, override the translation strings instead.
+
 Example implementation
 ======================
 
@@ -301,7 +342,7 @@ Create an event subscriber that listens to ``PageDisplayEvent`` and modifies the
             // Customize preferred channel label
             $params['preferredchannel']['label-text'] = 'How would you like us to contact you?';
 
-            // Customize channel frequency labels
+            // Customize channel frequency labels - applies only in the Landing Page preview
             $params['channelfrequency']['label-text'] = 'I want to receive emails';
             $params['channelfrequency']['label-text1'] = 'Limit messages to';
             $params['channelfrequency']['label-text2'] = 'per';

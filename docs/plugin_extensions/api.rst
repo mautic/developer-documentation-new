@@ -65,9 +65,13 @@ Register the controller as a Symfony service in the Plugin's ``Config/services.p
             ->exclude('../{'.implode(',', MauticCoreExtension::DEFAULT_EXCLUDES).'}');
     };
 
-This autowires ``ApiController`` along with every other class under the Plugin's namespace, so a controller whose constructor only needs other services, such as ``CorePermissions`` and ``WorldsModel``, needs no further service definition.
+This autowires ``ApiController`` along with every other class under the Plugin's namespace. A controller whose constructor only needs other services, such as ``WorldsModel``, needs no further service definition.
 
-The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiController`` to leverage the helper methods provided.
+.. note::
+
+   When a Plugin has a ``Config/services.php`` file, Mautic doesn't apply its default service loading to that Plugin. Mautic loads the file only if the Plugin has a Dependency Injection Extension class that loads it. Without that class, Mautic doesn't register the controller. See :ref:`Plugins/Autowiring:Autowiring` for how to create the Extension.
+
+The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiController`` to leverage the helper methods provided. Helpers such as ``accessDenied()`` use services that the parent constructor sets up. The controller's constructor therefore accepts the parent's dependencies and passes them to ``parent::__construct()``.
 
 .. code-block:: php
 
@@ -78,29 +82,51 @@ The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiControll
 
     namespace MauticPlugin\HelloWorldBundle\Controller;
 
+    use Doctrine\Persistence\ManagerRegistry;
     use Mautic\ApiBundle\Controller\CommonApiController;
+    use Mautic\ApiBundle\Helper\EntityResultHelper;
+    use Mautic\CoreBundle\Factory\ModelFactory;
+    use Mautic\CoreBundle\Helper\AppVersion;
+    use Mautic\CoreBundle\Helper\CoreParametersHelper;
     use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+    use Mautic\CoreBundle\Translation\Translator;
     use MauticPlugin\HelloWorldBundle\Model\WorldsModel;
+    use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+    use Symfony\Component\Form\FormFactoryInterface;
     use Symfony\Component\HttpFoundation\Request;
+    use Symfony\Component\HttpFoundation\RequestStack;
     use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\Routing\RouterInterface;
 
     class ApiController extends CommonApiController
     {
-        private CorePermissions $corePermissions;
-        private WorldsModel     $worldsModel;
+        private WorldsModel $worldsModel;
 
-        public function __construct(CorePermissions $corePermissions, WorldsModel $worldsModel)
-        {
-            $this->corePermissions = $corePermissions;
-            $this->worldsModel     = $worldsModel;
+        public function __construct(
+            CorePermissions $security,
+            Translator $translator,
+            EntityResultHelper $entityResultHelper,
+            RouterInterface $router,
+            FormFactoryInterface $formFactory,
+            AppVersion $appVersion,
+            RequestStack $requestStack,
+            ManagerRegistry $doctrine,
+            ModelFactory $modelFactory,
+            EventDispatcherInterface $dispatcher,
+            CoreParametersHelper $coreParametersHelper,
+            WorldsModel $worldsModel,
+        ) {
+            $this->worldsModel = $worldsModel;
+
+            parent::__construct($security, $translator, $entityResultHelper, $router, $formFactory, $appVersion, $requestStack, $doctrine, $modelFactory, $dispatcher, $coreParametersHelper);
         }
-        
+
         /**
         * Get a list of worlds
         */
         public function getWorldsAction(Request $request): Response
         {
-            if (!$this->corePermissions->isGranted('plugin:helloWorld:worlds:view')) {
+            if (!$this->security->isGranted('plugin:helloWorld:worlds:view')) {
                 return $this->accessDenied();
             }
 
@@ -108,7 +134,7 @@ The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiControll
             $limit   = $request->query->get('limit', null);
             $start   = $request->query->get('start', null);
 
-            $worlds  = $this->model->getWorlds($filter, $limit, $start);
+            $worlds  = $this->worldsModel->getWorlds($filter, $limit, $start);
             $worlds  = $this->view($worlds, 200);
 
             return $this->handleView($worlds);

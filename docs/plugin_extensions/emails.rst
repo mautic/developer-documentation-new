@@ -669,6 +669,14 @@ If your transport enforces a maximum batch size or recipient count per send, imp
         }
     }
 
+Mautic only enforces ``getMaxBatchLimit()`` in queue mode, which it uses when sending to many Contacts at once. Return ``0`` if the transport has no limit. Other send paths, such as sending a sample Email to a User, can pass more recipients in one call. Make your transport enforce its provider's limit as well.
+
+.. vale Google.Acronyms = NO
+
+Implementing ``TokenTransportInterface`` also tells Mautic that the transport personalizes the message for each recipient. Mautic turns this off when S/MIME - Secure/Multipurpose Internet Mail Extensions - signing is on. Mautic doesn't replace tokens in the message when it flushes a queue for such a transport. Instead, it attaches each recipient's metadata, including that recipient's token values, to the message. Your transport must read the metadata for each recipient, replace the tokens, and send each personalized message.
+
+.. vale Google.Acronyms = YES
+
 To handle the bounce or unsubscribe notifications that a provider's Webhook sends to ``/mailer/callback``, listen for ``Mautic\EmailBundle\Event\TransportWebhookEvent``, which Mautic dispatches for every request to that URL. Call ``$event->setResponse()`` once your listener handles the request. If no listener sets a response, Mautic returns an ``HTTP 404`` response.
 
 To process bounce or unsubscribe messages that Mautic reads from a monitored inbox, implement ``Mautic\EmailBundle\Mailer\Transport\BounceProcessorInterface`` or ``Mautic\EmailBundle\Mailer\Transport\UnsubscriptionProcessorInterface`` on your transport.

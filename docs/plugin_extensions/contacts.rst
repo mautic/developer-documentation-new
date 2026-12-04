@@ -96,7 +96,7 @@ To create a new Contact, use the ``\Mautic\LeadBundle\Entity\Lead`` entity. Revi
           // Check if unique identifier fields are included
           $inList = array_intersect_key($leadFields, $uniqueLeadFields);
           foreach ($inList as $k => $v) {
-              if (empty($query[$k])) {
+              if (empty($v)) {
                   unset($inList[$k]);
               }
 
@@ -395,7 +395,7 @@ The event listener receives a ``Mautic\LeadBundle\Event\LeadTimelineEvent`` obje
                                     'type' => 'sent'
                                 ],
                                 // Optional template to customize the details of the event in the timeline
-                                'contentTemplate' => '@MauticDynamicContent/SubscribedEvents/Timeline/index.html.twig',
+                                'contentTemplate' => '@HelloWorld/SubscribedEvents/Timeline/index.html.twig',
                                 // Font Awesome class to display as the icon
                                 'icon'            => 'fa-envelope',
                                 // ID of the Contact the event belongs to
