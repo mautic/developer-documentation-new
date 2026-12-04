@@ -406,7 +406,7 @@ HTTP request
 
 ``POST /roles/batch/new``
 
-**Required permission:** ``user:roles:create``. To update an existing Role by including its ``id``, the request also requires ``user:roles:edit``.
+**Required permission:** ``user:roles:create``
 
 POST parameters
 ---------------
@@ -417,7 +417,9 @@ Response
 ========
 
 * Returns ``201 Created`` when the request completes. The ``statusCodes`` array holds the result for each Role, in the order of the request.
-* Each status code is ``201`` for a created Role, or ``200`` for an existing Role that the request updated.
+* Each status code is ``201`` for a created Role, or an error code for a Role that the request couldn't create.
+
+This endpoint always creates new Roles, even when a Role object includes an ``id``. To update existing Roles, use :ref:`Edit batch Roles <edit batch Roles>`.
 
 The response contains a ``roles`` array of Role objects similar to :ref:`Get Role <get Role response>`, a ``statusCodes`` array, and an ``errors`` object when any Role in the batch fails.
 
@@ -507,6 +509,8 @@ Properties
 Refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
+
+.. _edit batch Roles:
 
 Edit batch Roles
 ****************
