@@ -1,5 +1,9 @@
+.. vale off
+
 Config parameters
 #################
+
+.. vale on
 
 Use ``Mautic\CoreBundle\Helper\CoreParametersHelper`` to read Mautic's configuration parameters, including any your Plugin declares. Inject the helper into your service:
 
