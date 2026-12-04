@@ -565,7 +565,9 @@ HTTP request
 
    Include only IDs of Roles that exist. When the request mixes existing and missing IDs, it fails with ``500 Internal Server Error`` and doesn't change any Role. To create Roles, use :ref:`Create batch Roles <create batch Roles>`.
 
-   In a ``PUT`` request, include ``isAdmin`` in every Role object. When a Role object leaves it out, the request fails with ``500 Internal Server Error``, but Mautic has already saved the Roles listed before it.
+.. warning::
+
+   Include ``isAdmin`` in every Role object of a ``PUT`` request. When an object leaves out ``isAdmin``, the request fails with ``500 Internal Server Error``, but Mautic has already saved the Roles listed before that object.
 
 POST parameters
 ---------------
@@ -579,6 +581,8 @@ Response
 * Each status code is ``200`` for an updated Role, or an error code for a Role that the request couldn't update.
 
 The response contains a ``roles`` array of Role objects similar to :ref:`Get Role <get Role response>`, a ``statusCodes`` array, and an ``errors`` object when any Role in the batch fails.
+
+When a Role fails validation, for example because ``name`` is empty, Mautic doesn't save it. The ``roles`` array still lists that Role with the values from the request. Use ``statusCodes`` or ``errors`` to find the Roles that Mautic didn't save.
 
 Properties
 ----------
@@ -671,17 +675,17 @@ Query parameters
 
    Include only IDs of Roles that exist. When the request mixes existing and missing IDs, it fails with ``500 Internal Server Error`` and doesn't delete any Role.
 
-   Include only Roles that have no Users assigned. When the request reaches a Role that still has Users, it fails with ``428 Precondition Required``. Mautic has already deleted the Roles listed before that Role, and doesn't delete that Role or the Roles after it.
+.. warning::
+
+   Include only IDs of Roles that have no Users assigned. When the request reaches a Role that still has Users, it fails with ``428 Precondition Required``, and the error message names that Role. Mautic has already deleted the Roles listed before that Role, and doesn't delete that Role or the Roles listed after it.
 
 Response
 ========
 
-* Returns ``200 OK`` when the request deletes the Roles.
+* Returns ``200 OK`` when the request completes.
 * Returns ``428 Precondition Required`` when a Role in the request still has Users assigned.
 
-The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`.
-
-When you don't have the ``user:roles:delete`` permission, the request still returns ``200 OK`` and doesn't delete any Role. The ``roles`` array lists the requested Roles, and the response also contains an ``errors`` object with a ``403`` error for each Role.
+The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When you don't have permission to delete a Role, Mautic doesn't delete it. The ``roles`` array still lists that Role, and the response also contains an ``errors`` object with a ``403`` error for it.
 
 Properties
 ----------
