@@ -225,7 +225,7 @@ Query parameters
      - Returns only Roles whose ``isPublished`` value is ``true``
    * - ``minimal``
      - boolean
-     - Accepted for compatibility with other endpoints. It doesn't change the Roles in the response
+     - Accepted for consistency with other list endpoints. It doesn't change the Roles in the response
 
 Response
 ========
@@ -677,14 +677,15 @@ Query parameters
 
 .. warning::
 
-   Reassign the Users of each Role before you delete it. When the request reaches a Role that's assigned to Users, the whole request fails with ``428 Precondition Required`` and a generic error message. Mautic has already deleted the Roles listed before that Role, and doesn't delete that Role or the Roles after it.
+   Include only IDs of Roles that have no Users assigned. When the request reaches a Role that still has Users, it fails with ``428 Precondition Required``, and the error message names that Role. Mautic has already deleted the Roles listed before that Role, and doesn't delete that Role or the Roles listed after it.
 
 Response
 ========
 
 * Returns ``200 OK`` when the request completes.
+* Returns ``428 Precondition Required`` when a Role in the request still has Users assigned.
 
-The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When you don't have permission to delete a Role, Mautic skips it and the response also contains an ``errors`` object.
+The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When you don't have permission to delete a Role, Mautic doesn't delete it. The ``roles`` array still lists that Role, and the response also contains an ``errors`` object with a ``403`` error for it.
 
 Properties
 ----------
