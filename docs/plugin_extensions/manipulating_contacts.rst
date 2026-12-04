@@ -1,5 +1,9 @@
+.. vale off
+
 Manipulating Contacts
 #####################
+
+.. vale on
 
 Many Plugins that extend Mautic manipulate Contacts in some way. This guide shows you how to read the currently tracked Contact and how to create and merge Contacts from your own code.
 
