@@ -1,18 +1,6 @@
 Implementing translation support to entities
 ############################################
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
 Mautic provides helper interfaces and traits that add translated-content support to an entity. Use them so your entity can store a language, relate to a translation parent, and resolve the correct translation at runtime.
 
 ``Mautic\CoreBundle\Entity\TranslationEntityInterface``
@@ -22,7 +10,7 @@ Mautic provides helper interfaces and traits that add translated-content support
     This trait provides the properties and methods that define an entity's language and its relationships to its translation parent and children. In the entity's ``loadMetadata()`` method, call ``self::addTranslationMetadata($builder, self::class)`` to map the translation columns and relationships.
 
 ``Mautic\CoreBundle\Model\TranslationModelTrait``
-    Use this trait in the entity's model. It provides ``getTranslatedEntity()``, which determines the entity to use as the translation based on the Contact and/or the request's ``Accept-Language`` header, and ``postTranslationEntitySave()``, which you call at the end of the model's ``saveEntity()`` method to persist the translation relationship.
+    Use this trait in the entity's model. It provides ``getTranslatedEntity()``, which picks the translation to use based on the Contact, the request's ``Accept-Language`` header, or both. It also provides ``postTranslationEntitySave()``, which you call at the end of the model's ``saveEntity()`` method to persist the translation relationship.
 
 .. vale off
 
