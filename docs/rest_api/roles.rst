@@ -212,9 +212,7 @@ Query parameters
      - Maximum number of Roles to return - defaults to the list limit set in Mautic's Configuration
    * - ``orderBy``
      - string
-     - Column to sort by. Any column in the response is valid.
-
-       **Note**: convert ``camelCase`` properties to ``snake_case``. For example, ``dateAdded`` becomes ``date_added``, ``isAdmin`` becomes ``is_admin``, and so on
+     - Property to sort by, written as it appears in the response, such as ``name``, ``dateAdded``, or ``isAdmin``. A ``snake_case`` column name, such as ``date_added``, fails with ``500 Internal Server Error``
    * - ``orderByDir``
      - string
      - Order direction - ``asc`` or ``desc``
@@ -372,6 +370,8 @@ Properties
 Refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
+
+.. _create batch Roles:
 
 Create batch Roles
 ******************
@@ -542,7 +542,7 @@ Edits multiple Roles in a single request. Like :ref:`Edit Role <edit Role>`, thi
        ],
    ];
 
-   // Set to true to create new Roles for IDs that aren't found
+   // false sends a PATCH request, and true sends a PUT request
    $createIfNotFound = false;
 
    $roles = $roleApi->editBatch($data, $createIfNotFound);
@@ -554,10 +554,14 @@ HTTP request
 
 .. vale on
 
-* ``PUT /roles/batch/edit``: updates existing Roles or creates new ones when an ID doesn't exist.
-* ``PATCH /roles/batch/edit``: updates existing Roles. The request fails for each ID that doesn't exist.
+* ``PUT /roles/batch/edit``: replaces the data of existing Roles.
+* ``PATCH /roles/batch/edit``: updates the field values of existing Roles.
 
-**Required permission:** ``user:roles:edit``. When ``PUT`` creates a new Role, the request also requires ``user:roles:create``.
+**Required permission:** ``user:roles:edit``
+
+.. warning::
+
+   Include only IDs of Roles that exist. When the request mixes existing and missing IDs, it fails with ``500 Internal Server Error`` and doesn't change any Role. To create Roles, use :ref:`Create batch Roles <create batch Roles>`.
 
 POST parameters
 ---------------
@@ -568,7 +572,7 @@ Response
 ========
 
 * Returns ``200 OK`` when the request completes. The ``statusCodes`` array holds the result for each Role, in the order of the request.
-* Each status code is ``200`` for an updated Role, ``201`` for a Role that ``PUT`` created, or ``404`` for an ID that ``PATCH`` didn't find.
+* Each status code is ``200`` for an updated Role, or an error code for a Role that the request couldn't update.
 
 The response contains a ``roles`` array of Role objects similar to :ref:`Get Role <get Role response>`, a ``statusCodes`` array, and an ``errors`` object when any Role in the batch fails.
 
@@ -658,6 +662,10 @@ Query parameters
      - **Required.**
 
        Comma-separated list of the IDs of the Roles to delete
+
+.. warning::
+
+   Include only IDs of Roles that exist. When the request mixes existing and missing IDs, it fails with ``500 Internal Server Error`` and doesn't delete any Role.
 
 Response
 ========
