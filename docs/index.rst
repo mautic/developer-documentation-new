@@ -91,6 +91,7 @@ There are several ways to support Mautic other than contributing with code.
 
    design_templates/accordion
    design_templates/checkbox
+   design_templates/gauge
    design_templates/hold_to_confirm
    design_templates/progress_bar
    design_templates/protip
