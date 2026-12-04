@@ -63,7 +63,7 @@ A Plugin can provide multiple Integrations, each defined as its own class in the
 Integration image
 *****************
 
-Each Integration is displayed on a card in the 'Manage Plugins' area. To set its image, add a 128x128 px PNG to the bundle's ``Assets/img`` folder, named after the value returned by ``getName()`` in lowercase. For example, ``MarsIntegration`` uses ``plugins/HelloWorldBundle/Assets/img/mars.png``.
+Mautic displays each Integration on a card in the **Manage Plugins** area. To set its image, add a 128x128 px PNG to the bundle's ``Assets/img`` folder, named after the value returned by ``getName()`` in lowercase. For example, ``MarsIntegration`` uses ``plugins/HelloWorldBundle/Assets/img/mars.png``.
 
 Authorization
 *************
@@ -146,7 +146,7 @@ makeRequest
      - The URL to make the request to.
    * - ``$parameters``
      - array
-     - Parameters to submit with the request. For a ``GET`` request, Mautic appends them to the query string; otherwise they form the POST body.
+     - Parameters to submit with the request. For a ``GET`` request, Mautic appends them to the query string. For other methods, Mautic sends them in the request body.
    * - ``$method``
      - string
      - The request method - ``GET``, ``POST``, ``PUT``, ``PATCH``, or ``DELETE``.
