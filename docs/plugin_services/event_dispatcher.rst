@@ -1,18 +1,6 @@
 Event dispatcher
 ################
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
 Use the event dispatcher to dispatch your Plugin's custom events. Inject ``Symfony\Component\EventDispatcher\EventDispatcherInterface`` into your service, and always type-hint the interface since the concrete class can differ between environments:
 
 .. code-block:: php
