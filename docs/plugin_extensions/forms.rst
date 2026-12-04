@@ -13,7 +13,7 @@ Forms
 
 .. vale on
 
-You can extend Forms by listening to the ``\Mautic\FormBundle\FormEvents::FORM_ON_BUILD`` event. Read more about :doc:`listeners and subscribers</plugins/event_listeners>`.
+You can extend Forms by listening to the ``Mautic\FormBundle\Event\FormBuilderEvent`` event. Key ``getSubscribedEvents()`` on ``FormBuilderEvent::class``. Read more about :ref:`listeners and subscribers <event listeners>`.
 At the bottom of this document, you can find code examples to make it easier to get started.
 
 .. vale off
@@ -44,10 +44,6 @@ To add a custom Form Field, use the ``$event->addFormField($identifier, $paramet
       - Required
       - string
       - View template used to render the ``formType``, for example ``HelloWorldBundle:SubscribedEvents\FormField:customfield.html.php``
-    * - ``help``
-      - Optional
-      - string
-      - The language string for providing a help text below the form element.
     * - ``formTypeOptions``
       - Optional
       - array
@@ -56,18 +52,14 @@ To add a custom Form Field, use the ``$event->addFormField($identifier, $paramet
       - Optional
       - array
       - Array of input masks to clean a values from ``formType``
-    * - ``formTypeTheme``
+    * - ``formTheme``
       - Optional
-      - array
-      - Array of input masks to clean a values from ``formType``
+      - string
+      - Twig template path that customizes the ``formType``'s view, for example ``@HelloWorld/FormTheme/Field/_customfield_widget.html.twig``. Mautic passes it to Twig's renderer, so it must be a Twig template and not a directory.
     * - ``valueFilter``
       - Optional
       - mixed
       - Filter to use to clean the submitted value as supported by InputHelper or a callback function that accepts the arguments ``\Mautic\FormBundle\Entity\Field $field`` and ``$value``.
-    * - ``valueConstraints``
-      - Optional
-      - mixed
-      - Callback function to use to validate the value; the function should accept the arguments ``\Mautic\FormBundle\Entity\Field $field`` and ``$filteredValue``.
     * - ``builderOptions``
       - Optional
       - array
@@ -106,14 +98,18 @@ To add an action, use the ``$event->addSubmitAction($identifier, $parameters)`` 
       - Required
       - string
       - This is the custom event name that gets dispatched to handle this action. It receives a ``SubmissionEvent`` object
+    * - ``group``
+      - Required
+      - string
+      - The language string for the group to list the action under in the dropdown
+    * - ``formType``
+      - Required
+      - string
+      - The alias of a custom Form type used to set config options
     * - ``description``
       - Optional
       - string
       - The language string to use for the option's tooltip
-    * - ``formType``
-      - Optional
-      - string
-      - The alias of a custom Form type used to set config options
     * - ``formTypeOptions``
       - Optional
       - array
@@ -122,20 +118,22 @@ To add an action, use the ``$event->addSubmitAction($identifier, $parameters)`` 
       - Optional
       - array
       - Array of input masks to clean a values from ``formType``
-    * - ``formTypeTheme``
+    * - ``formTheme``
       - Optional
       - string
-      - Theme to customize elements for ``formType``
+      - Twig template path that customizes the elements of the ``formType``, for example ``@HelloWorld/FormTheme/SubmitAction/_submit_action_widget.html.twig``
     * - ``template``
       - Optional
       - string
       - View template used to render the ``formType``
 
-The subscriber registered to listen to the ``eventName`` gets an instance of ``Mautic\FormBundle\Events\SubmissionEvent`` with the details about the submission. 
+The subscriber registered to listen to the ``eventName`` gets an instance of ``Mautic\FormBundle\Event\SubmissionEvent`` with the details about the submission.
  
 Sometimes, it's necessary to handle something after all the other submit actions have done their thing - like redirecting to another URL.
 To do this, register a submit callback through the subscriber that processes the action.
-You can either inject the ``Symfony\Component\HttpFoundation\Response`` at that time with ``$event->setPostSubmitCallbackResponse($identifier, $response);`` or register another custom event to be dispatched after all submit actions have been processed using ``$event->setPostSubmitCallback($key, ['eventName' => HelloWorld::ANOTHER_CUSTOM_EVENT]);``.
+You can either inject a ``Symfony\Component\HttpFoundation\RedirectResponse`` at that time with ``$event->setPostSubmitCallbackResponse($identifier, $response);`` or register another custom event for Mautic to dispatch after it processes all the submit actions, using ``$event->setPostSubmitCallback($key, ['eventName' => HelloWorld::ANOTHER_CUSTOM_EVENT]);``.
+
+``setPostSubmitCallbackResponse()`` accepts only a ``RedirectResponse``. Passing a plain ``Response`` raises a ``TypeError``.
 
 Form validations
 ****************
@@ -194,12 +192,12 @@ Example code
         static public function getSubscribedEvents()
         {
             return [
-                FormEvents::FORM_ON_BUILD                         => ['onFormBuilder', 0],
+                FormBuilderEvent::class                           => ['onFormBuilder', 0],
                 // Generic validation function that runs on ALL field types
                 FormEvents::ON_FORM_VALIDATE                      => ['onFormValidate', 0],
                 HelloWorldEvents::ON_FORM_SUBMISSION              => ['onFormSubmission', 0],
                 // Only validates our custom field type (helloworld.customfield)
-                HelloWorldEvents::ON_FORM_CUSTOM_FIELD_VALIDATION => ['onFormValidateCustomFIeld', 0]
+                HelloWorldEvents::ON_FORM_CUSTOM_FIELD_VALIDATION => ['onFormValidateCustomField', 0]
             ];
         }
 
@@ -236,7 +234,7 @@ Example code
                     
                     // Form service for custom config options
                     'formType'    => 'helloworld_worlds',
-                    'formTheme'   => 'HelloWorldBundle:FormTheme\SubmitAction',
+                    'formTheme'   => '@HelloWorld/FormTheme/SubmitAction/_submit_action_widget.html.twig',
                     
                     // Callback method to be executed after the submission
                     'eventName'    => HelloWorldEvents::ON_FORM_SUBMISSION
@@ -251,10 +249,11 @@ Example code
             * In all other cases, you can simply listen to FormEvents::ON_FORM_VALIDATE as shown in onFormValidate() below.
             */
             $event->addValidator(
-                'helloworld.customfield',
+                'helloworld.customfield.validator',
                 [
                     'eventName' => HelloWorldEvents::ON_FORM_CUSTOM_FIELD_VALIDATION,
                     // Optional - otherwise all fields will be sent through this listener for validation
+                    // The validator key must differ from the field key. Mautic throws an InvalidArgumentException if it matches a registered field
                     'fieldType' => 'helloworld.customfield',
                     // Optional - otherwise just default required option should be generated to validation tab
                     'formType' => \MauticPlugin\HelloWorldBundle\Form\Type\HelloWorldType::class
@@ -273,7 +272,7 @@ Example code
             $validation = $field->getValidation();
 
             if ($field->getType() === 'helloworld.customfield' && !empty($validation['c_enable'])) {
-                if (empty($validation['helloworld_customfield_enable_validationmsg'])) {
+                if (!empty($validation['helloworld_customfield_enable_validationmsg'])) {
                     $event->failedValidation($validation['helloworld_customfield_enable_validationmsg']);
                 } else {
                     $event->failedValidation('plugin.helloworld.formfield.customfield.invalid');
@@ -292,8 +291,8 @@ Example code
             $validation = $field->getValidation();
 
             if (!empty($validation['c_enable'])) {
-                if (empty($validation['helloworld_customfield_enable_validationmsg'])) {
-                    $event->failedValidation($$validation['helloworld_customfield_enable_validationmsg']);
+                if (!empty($validation['helloworld_customfield_enable_validationmsg'])) {
+                    $event->failedValidation($validation['helloworld_customfield_enable_validationmsg']);
                 } else {
                     $event->failedValidation('plugin.helloworld.formfield.customfield.invalid');
                 }
@@ -326,7 +325,7 @@ Example code
         /**
         * The plugin.hello.world.on_form_submission event is fired when a form is submitted.
         *
-        * The event listener receives a Mautic\FormBundle\Events\SubmissionEvent
+        * The event listener receives a Mautic\FormBundle\Event\SubmissionEvent
         *
         * @var string
         */
@@ -335,7 +334,7 @@ Example code
         /**
         * The plugin.hello.world.on_form_submission_callback event is fired after all submit actions have been processed
         *
-        * The event listener receives a Mautic\FormBundle\Events\SubmissionEvent
+        * The event listener receives a Mautic\FormBundle\Event\SubmissionEvent
         *
         * @var string
         */
