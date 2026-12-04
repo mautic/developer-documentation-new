@@ -28,8 +28,9 @@ Mautic leverages Symfony's EventDispatcher to execute and communicate various ac
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\LeadBundle\Event\LeadPostDeleteEvent;
-    use Mautic\LeadBundle\Event\LeadPostSaveEvent;
+    use Mautic\CoreBundle\Event\EntityPostDelete;
+    use Mautic\CoreBundle\Event\EntityPostSave;
+    use Mautic\LeadBundle\Entity\Lead;
     use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
     final class LeadSubscriber implements EventSubscriberInterface
@@ -37,21 +38,27 @@ Mautic leverages Symfony's EventDispatcher to execute and communicate various ac
         public static function getSubscribedEvents(): array
         {
             return [
-                LeadPostSaveEvent::class   => ['onLeadPostSave', 0],
-                LeadPostDeleteEvent::class => ['onLeadDelete', 0],
+                EntityPostSave::class   => ['onLeadPostSave', 0],
+                EntityPostDelete::class => ['onLeadDelete', 0],
             ];
         }
 
-        public function onLeadPostSave(LeadPostSaveEvent $event): void
+        public function onLeadPostSave(EntityPostSave $event): void
         {
-            $lead = $event->getLead();
+            $lead = $event->getEntity();
+            if (!$lead instanceof Lead) {
+                return;
+            }
 
             // do something
         }
 
-        public function onLeadDelete(LeadPostDeleteEvent $event): void
+        public function onLeadDelete(EntityPostDelete $event): void
         {
-            $lead = $event->getLead();
+            $lead = $event->getEntity();
+            if (!$lead instanceof Lead) {
+                return;
+            }
 
             $deletedId = $lead->deletedId;
 
@@ -80,15 +87,19 @@ Instead of implementing ``Symfony\Component\EventDispatcher\EventSubscriberInter
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\LeadBundle\Event\LeadPostSaveEvent;
+    use Mautic\CoreBundle\Event\EntityPostSave;
+    use Mautic\LeadBundle\Entity\Lead;
     use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
     final class LeadListener
     {
-        #[AsEventListener(event: LeadPostSaveEvent::class)]
-        public function onLeadPostSave(LeadPostSaveEvent $event): void
+        #[AsEventListener(event: EntityPostSave::class)]
+        public function onLeadPostSave(EntityPostSave $event): void
         {
-            $lead = $event->getLead();
+            $lead = $event->getEntity();
+            if (!$lead instanceof Lead) {
+                return;
+            }
 
             // do something
         }
@@ -448,18 +459,8 @@ The following table is the complete migration reference for AssetBundle event su
    * - ``mautic.asset_on_remote_browse``
      - ``AssetEvents::ASSET_ON_REMOTE_BROWSE``
      - ``RemoteAssetBrowseEvent``
-   * - ``mautic.asset_pre_save``
-     - ``AssetEvents::ASSET_PRE_SAVE``
-     - ``AssetPreSaveEvent``
-   * - ``mautic.asset_post_save``
-     - ``AssetEvents::ASSET_POST_SAVE``
-     - ``AssetPostSaveEvent``
-   * - ``mautic.asset_pre_delete``
-     - ``AssetEvents::ASSET_PRE_DELETE``
-     - ``AssetPreDeleteEvent``
-   * - ``mautic.asset_post_delete``
-     - ``AssetEvents::ASSET_POST_DELETE``
-     - ``AssetPostDeleteEvent``
+
+To react when Mautic saves or deletes an Asset, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events in the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\AssetBundle\Entity\Asset``.
 
 .. note::
 
@@ -477,7 +478,7 @@ Since Mautic 8, some bundles dispatch an event by the event object alone rather 
 
 .. note::
 
-   Since Mautic 8, Mautic dispatches ``Mautic\StageBundle\Event\StageBuilderEvent`` by the event object alone. Key ``getSubscribedEvents()`` on ``StageBuilderEvent::class``, not on ``StageEvents::STAGE_ON_BUILD`` or the string ``mautic.stage_on_build``. Those constants remain for backward compatibility but no longer dispatch this event. Mautic still dispatches the ``StageEvent`` CRUD group, ``STAGE_ON_ACTION``, and ``ON_CAMPAIGN_BATCH_ACTION`` by their string constants.
+   Since Mautic 8, Mautic dispatches ``Mautic\StageBundle\Event\StageBuilderEvent`` by the event object alone. Key ``getSubscribedEvents()`` on ``StageBuilderEvent::class``, not on ``StageEvents::STAGE_ON_BUILD`` or the string ``mautic.stage_on_build``. Those constants remain for backward compatibility but no longer dispatch this event. Mautic still dispatches ``STAGE_ON_ACTION`` and ``ON_CAMPAIGN_BATCH_ACTION`` by their string constants. When Mautic saves or deletes a Stage, it dispatches the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\StageBundle\Entity\Stage``.
 
    .. code-block:: php
 
@@ -628,7 +629,7 @@ Mautic 8 removed the string constants for the following events, which Mautic dis
 
 The ``Mautic\ConfigBundle\ConfigEvents`` class no longer exists, so also remove any ``use Mautic\ConfigBundle\ConfigEvents;`` statement. Mautic 8 also removed these constants, which have no replacement event:
 
-* ``DynamicContentEvents::CATEGORY_PRE_SAVE``, ``CATEGORY_POST_SAVE``, ``CATEGORY_PRE_DELETE``, and ``CATEGORY_POST_DELETE`` duplicated the ``Mautic\CategoryBundle\CategoryEvents`` constants with the same string values. Use the ``CategoryEvents`` constants instead.
+* ``DynamicContentEvents::CATEGORY_PRE_SAVE``, ``CATEGORY_POST_SAVE``, ``CATEGORY_PRE_DELETE``, and ``CATEGORY_POST_DELETE`` duplicated the Category save and delete constants with the same string values. To react when Mautic saves or deletes a Category, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, and return early when ``getEntity()`` doesn't return a ``Mautic\CategoryBundle\Entity\Category``.
 * ``PluginEvents::ON_FORM_SUBMIT_ACTION_TRIGGERED`` had no dispatcher or listener.
 
 These illustrative fragments show the change for the Plugin Integration request event. Before Mautic 8, the subscriber keys on the constant:
@@ -685,21 +686,44 @@ Some Mautic models don't define save and delete events of their own. For these m
 
 Mautic dispatches these events for entities including the following:
 
+* ``Mautic\AssetBundle\Entity\Asset``
+* ``Mautic\CampaignBundle\Entity\Campaign``
+* ``Mautic\CategoryBundle\Entity\Category``
+* ``Mautic\ChannelBundle\Entity\Message``
+* ``Mautic\DynamicContentBundle\Entity\DynamicContent``
 * ``Mautic\EmailBundle\Entity\Email``
+* ``Mautic\FormBundle\Entity\Field``
+* ``Mautic\FormBundle\Entity\Form``
+* ``Mautic\LeadBundle\Entity\Import``
+* ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
+* ``Mautic\LeadBundle\Entity\LeadField``
+* ``Mautic\LeadBundle\Entity\LeadNote``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
+* ``Mautic\PageBundle\Entity\Page``
+* ``Mautic\PointBundle\Entity\Group``
+* ``Mautic\PointBundle\Entity\Point``
+* ``Mautic\PointBundle\Entity\Trigger``
+* ``Mautic\ReportBundle\Entity\Report``
+* ``Mautic\SmsBundle\Entity\Sms``
+* ``Mautic\StageBundle\Entity\Stage``
 * ``Mautic\UserBundle\Entity\Role``
 * ``Mautic\UserBundle\Entity\User``
 * ``Mautic\WebhookBundle\Entity\Webhook``
+* ``MauticPlugin\MauticFocusBundle\Entity\Focus``
 
-Models that dispatch save and delete events of their own, such as ``Mautic\FormBundle\Model\FormModel``, ``Mautic\PageBundle\Model\PageModel``, and ``Mautic\LeadBundle\Model\LeadModel``, dispatch only those events and not the generic ones.
+Models that dispatch save and delete events of their own, such as ``Mautic\LeadBundle\Model\CompanyModel``, dispatch only those events and not the generic ones.
 
 All four events extend ``Mautic\CoreBundle\Event\AbstractEntityEvent``, which provides these methods:
 
 * ``getEntity()`` returns the entity that Mautic saves or deletes.
 * ``isNew()`` returns ``true`` when Mautic saves a new entity.
 * ``getChanges()`` returns the changes recorded on the entity.
+* ``addDependencyError()`` records a message that explains why Mautic can't delete the entity.
+* ``getDependencyErrors()`` returns the messages that listeners recorded.
+
+``getEntity()`` is the only method that returns the entity, and the event has no setter, so an ``EntityPreSave`` listener changes the entity it receives in place rather than replacing it. To stop a delete, for example because other items still use the entity, call ``addDependencyError()`` in an ``EntityPreDelete`` listener. Mautic then doesn't delete the entity and throws a ``Mautic\CoreBundle\Exception\DeleteEntityDependencyException`` that carries the messages. When a User deletes several entities at once, Mautic skips each entity that has a dependency error, deletes the others, and then throws a ``Mautic\CoreBundle\Exception\DeleteEntitiesDependencyException``.
 
 A listener receives these events for every entity type that uses them, so test the class of the entity and return early when it isn't the one your Plugin handles. The event Mautic dispatches after a save or delete is a separate object from the one it dispatches before it, but it carries over the changes the earlier event recorded, so ``getChanges()`` returns the same changes in both. Other values that a listener sets on the earlier event aren't available on the later one. After a delete, the entity's ``deletedId`` property holds the ID it had before Mautic deleted it.
 
@@ -848,9 +872,13 @@ LeadBundle events dispatched by event class
 
 .. vale on
 
-Since Mautic 8, Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custom Fields, Tag merges, notes, imports, and Contact exports by their event class instead of a ``LeadEvents`` string constant. Key ``getSubscribedEvents()`` on ``EventClass::class``. All the event classes below live in the ``Mautic\LeadBundle\Event`` namespace.
+Since Mautic 8, Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custom Fields, Tag merges, import batches, and Contact exports by their event class instead of a ``LeadEvents`` string constant. Key ``getSubscribedEvents()`` on ``EventClass::class``. All the event classes below live in the ``Mautic\LeadBundle\Event`` namespace.
 
-Where several ``LeadEvents`` constants used to share one event class, each event now has its own subclass of that shared class. For example, ``LeadPreSaveEvent`` and ``LeadPostSaveEvent`` both extend ``LeadEvent``. Listener methods that type-hint the former shared class keep working.
+To react when Mautic saves or deletes a Contact, a Custom Field, a Contact note, an import, a Tag, or a device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events in the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your Plugin handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+
+``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
+
+Where several ``LeadEvents`` constants used to share one event class, each event now has its own subclass of that shared class. For example, ``LeadPreMergeEvent`` and ``LeadPostMergeEvent`` both extend ``LeadMergeEvent``. Listener methods that type-hint the former shared class keep working.
 
 Mautic 8 keeps these ``LeadEvents`` constants because their string values remain the Webhook event type identifiers. Mautic no longer dispatches events under these names, so a subscriber still keyed on one of these constants silently stops receiving the event - no error, no log entry. Re-key it on the event class:
 
@@ -860,10 +888,6 @@ Mautic 8 keeps these ``LeadEvents`` constants because their string values remain
 
    * - Kept ``LeadEvents`` constant
      - Event class to subscribe to
-   * - ``LEAD_POST_SAVE``
-     - ``LeadPostSaveEvent``
-   * - ``LEAD_POST_DELETE``
-     - ``LeadPostDeleteEvent``
    * - ``LEAD_POINTS_CHANGE``
      - ``PointsChangeEvent``
    * - ``LEAD_COMPANY_CHANGE``
@@ -875,6 +899,8 @@ Mautic 8 keeps these ``LeadEvents`` constants because their string values remain
    * - ``COMPANY_POST_DELETE``
      - ``CompanyPostDeleteEvent``
 
+Mautic also keeps ``LEAD_POST_SAVE`` and ``LEAD_POST_DELETE`` as Webhook event type identifiers. Mautic doesn't dispatch events under these names, so subscribe to the generic ``EntityPostSave`` and ``EntityPostDelete`` events for Contact saves and deletes.
+
 Mautic 8 removes these ``LeadEvents`` constants. Code that still references one of them throws a PHP fatal error - ``Error: Undefined constant``. Subscribe to the event class instead:
 
 .. list-table::
@@ -883,10 +909,6 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
 
    * - Removed ``LeadEvents`` constant
      - Event class to subscribe to
-   * - ``LEAD_PRE_SAVE``
-     - ``LeadPreSaveEvent``
-   * - ``LEAD_PRE_DELETE``
-     - ``LeadPreDeleteEvent``
    * - ``LEAD_PRE_MERGE``
      - ``LeadPreMergeEvent``
    * - ``LEAD_POST_MERGE``
@@ -913,30 +935,6 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
      - ``ListDeleteEvent``
    * - ``LIST_POST_DELETE``
      - ``ListPostDeleteEvent``
-   * - ``FIELD_PRE_SAVE``
-     - ``FieldPreSaveEvent``
-   * - ``FIELD_POST_SAVE``
-     - ``FieldPostSaveEvent``
-   * - ``FIELD_PRE_DELETE``
-     - ``FieldPreDeleteEvent``
-   * - ``FIELD_POST_DELETE``
-     - ``FieldPostDeleteEvent``
-   * - ``NOTE_PRE_SAVE``
-     - ``NotePreSaveEvent``
-   * - ``NOTE_POST_SAVE``
-     - ``NotePostSaveEvent``
-   * - ``NOTE_PRE_DELETE``
-     - ``NotePreDeleteEvent``
-   * - ``NOTE_POST_DELETE``
-     - ``NotePostDeleteEvent``
-   * - ``IMPORT_PRE_SAVE``
-     - ``ImportPreSaveEvent``
-   * - ``IMPORT_POST_SAVE``
-     - ``ImportPostSaveEvent``
-   * - ``IMPORT_PRE_DELETE``
-     - ``ImportPreDeleteEvent``
-   * - ``IMPORT_POST_DELETE``
-     - ``ImportPostDeleteEvent``
    * - ``IMPORT_BATCH_PROCESSED``
      - ``ImportBatchProcessedEvent``
    * - ``TAG_PRE_MERGE``
@@ -976,23 +974,20 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
 
 Mautic 8 also changes how these events behave for code that creates or reads them:
 
-* Mautic 8 makes these 10 former shared classes ``abstract``:
+* Mautic 8 makes these former shared classes ``abstract``:
 
   * ``CompanyEvent``
   * ``CompanyMergeEvent``
   * ``ContactExportSchedulerEvent``
   * ``ImportEvent``
-  * ``LeadFieldEvent``
   * ``LeadListEvent``
   * ``LeadMergeEvent``
-  * ``LeadNoteEvent``
   * ``SaveBatchLeadsEvent``
   * ``TagMergeEvent``
 
-  If your Plugin creates one of these events with ``new``, create the matching subclass from the preceding tables instead. ``LeadEvent`` and ``ListChangeEvent`` are no longer ``final``, and Mautic still dispatches them directly.
+  If your Plugin creates one of these events with ``new``, create the matching subclass from the preceding tables instead. ``LeadEvent`` and ``ListChangeEvent`` are no longer ``final``. Mautic dispatches ``ListChangeEvent`` directly, and ``LeadIdentifiedEvent`` extends ``LeadEvent``.
 
 * The event Mautic dispatches before a save, delete, or merge and the event it dispatches afterward are now separate objects. A value that a listener sets on the earlier event isn't available to listeners of the later one.
-* ``Mautic\LeadBundle\Field\Dispatcher\FieldSaveDispatcher::dispatchEvent()`` now takes the ``LeadFieldEvent`` subclass to dispatch, instead of an event name, the field entity, and an ``isNew`` flag.
 
 For the full list of Mautic 8 changes, see :xref:`UPGRADE_GUIDE_8`.
 
