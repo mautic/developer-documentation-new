@@ -133,7 +133,7 @@ The ``dateAdded``, ``dateModified``, ``createdBy``, ``createdByUser``, ``modifie
      - Role record creation date and time
    * - ``dateModified``
      - datetime/null
-     - Role record last modification date and time
+     - Date and time Mautic created the Role record. Edits don't update it
    * - ``createdBy``
      - integer/null
      - ID of the User who created the Role
@@ -178,7 +178,11 @@ Retrieves a list of Roles.
    <?php
 
    //...
-   $roles = $roleApi->getList($searchFilter, $start, $limit, $orderBy, $orderByDir, $publishedOnly, $minimal);
+   $roles = $roleApi->getList($searchFilter, $start, $limit, $orderBy, $orderByDir);
+
+.. note::
+
+   The library's ``$publishedOnly`` argument, which ``getPublishedList()`` also uses, sends a ``publishedOnly`` parameter that Mautic ignores, so it doesn't filter the list. To return only Roles whose ``isPublished`` value is ``true``, send ``GET /roles?published=1``.
 
 .. vale off
 
@@ -221,7 +225,7 @@ Query parameters
      - Returns only Roles whose ``isPublished`` value is ``true``
    * - ``minimal``
      - boolean
-     - Returns only a simple mapped object of Roles without additional lists in it
+     - Accepted for compatibility with other endpoints. It doesn't change the Roles in the response
 
 Response
 ========
@@ -563,6 +567,10 @@ HTTP request
 
    Include only IDs of Roles that exist. When the request mixes existing and missing IDs, it fails with ``500 Internal Server Error`` and doesn't change any Role. To create Roles, use :ref:`Create batch Roles <create batch Roles>`.
 
+.. warning::
+
+   Include ``isAdmin`` in every Role object of a ``PUT`` request. When an object leaves out ``isAdmin``, the request fails with ``500 Internal Server Error``, but Mautic has already saved the Roles listed before that object.
+
 POST parameters
 ---------------
 
@@ -667,12 +675,16 @@ Query parameters
 
    Include only IDs of Roles that exist. When the request mixes existing and missing IDs, it fails with ``500 Internal Server Error`` and doesn't delete any Role.
 
+.. warning::
+
+   Reassign the Users of each Role before you delete it. When the request reaches a Role that's assigned to Users, the whole request fails with ``428 Precondition Required`` and a generic error message. Mautic has already deleted the Roles listed before that Role, and doesn't delete that Role or the Roles after it.
+
 Response
 ========
 
 * Returns ``200 OK`` when the request completes.
 
-The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When the request can't delete a Role, the response also contains an ``errors`` object.
+The response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When you don't have permission to delete a Role, Mautic skips it and the response also contains an ``errors`` object.
 
 Properties
 ----------
