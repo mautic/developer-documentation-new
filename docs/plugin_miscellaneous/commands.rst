@@ -75,4 +75,4 @@ Some commands shouldn't run more than one instance at a time, such as those that
         }
     }
 
-``ModeratedCommand`` adds the ``--bypass-locking``, ``--timeout``, and ``--lock_mode`` options and locks on the command name by default. When a single command needs to run in parallel for different targets, such as one lock per entity ID, pass a ``$moderationKey`` as the third argument to ``checkRunStatus()``.
+``ModeratedCommand`` adds the ``--bypass-locking``, ``--timeout``, and ``--lock_mode`` options and locks on the command name by default. To run one command in parallel for different targets, pass a ``$moderationKey`` as the third argument to ``checkRunStatus()``. Mautic then holds a separate lock for each key, such as one per entity ID.
