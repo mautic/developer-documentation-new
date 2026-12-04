@@ -1,19 +1,7 @@
 Mail helper
 ###########
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
-Use ``Mautic\EmailBundle\Helper\MailHelper`` to send Email. The helper runs content through Mautic's event listeners, so tokens are replaced and the content is manipulated the same way it is for regular Mautic Emails. Inject the helper and call ``getMailer()`` to get a configurable instance:
+Use ``Mautic\EmailBundle\Helper\MailHelper`` to send Email. The helper runs content through Mautic's event listeners. They replace tokens and process the content the same way as for regular Mautic Emails. Inject the helper and call ``getMailer()`` to get a configurable instance:
 
 .. code-block:: php
 
@@ -84,7 +72,7 @@ Some transports support tokenized Emails for multiple recipients. When sending t
         $failed = array_merge($failed, $errors['failures']);
     }
 
-If you're working with an Email entity - ``Mautic\EmailBundle\Entity\Email`` - pass it to ``$mailer->setEmail($email)`` and the subject, body, and Assets are extracted and set automatically.
+If you're working with an Email entity - ``Mautic\EmailBundle\Entity\Email`` - pass it to ``$mailer->setEmail($email)`` and the helper sets the subject, body, and Assets from it automatically.
 
 Attachments
 ***********
