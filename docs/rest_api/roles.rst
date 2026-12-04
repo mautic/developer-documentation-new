@@ -133,7 +133,7 @@ The ``dateAdded``, ``dateModified``, ``createdBy``, ``createdByUser``, ``modifie
      - Role record creation date and time
    * - ``dateModified``
      - datetime/null
-     - Role record last modification date and time
+     - Date and time when Mautic created the Role. Mautic doesn't update this value when you edit the Role
    * - ``createdBy``
      - integer/null
      - ID of the User who created the Role
