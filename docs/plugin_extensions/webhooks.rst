@@ -15,7 +15,7 @@ In your own bundle, you also need to dispatch your custom event and payload, reg
 Webhook type listener
 *********************
 
-Use the ``WebhookEvents::WEBHOOK_ON_BUILD`` event to add a webhook type to the Webhook interface. Call ``addEvent()`` with your payload event constant and an array containing a label and description:
+Use the ``WebhookEvents::WEBHOOK_ON_BUILD`` event to add a Webhook type to the Webhook interface. Call ``addEvent()`` with your payload event constant and an array containing a label and description:
 
 .. code-block:: php
 
@@ -98,7 +98,7 @@ Add a listener for the action that should create a payload. Inject ``Mautic\Webh
         }
     }
 
-The event constant returned in ``getSubscribedEvents()`` must match the type from the type listener exactly, because Mautic uses it in a database query to decide which payloads to include in the POST. Register the listener as a service in your bundle's configuration file.
+The event constant that ``getSubscribedEvents()`` returns must match the type from the type listener exactly. Mautic uses it in a database query to decide which payloads to include in the POST. Register the listener as a service in your bundle's configuration file.
 
 .. vale off
 
