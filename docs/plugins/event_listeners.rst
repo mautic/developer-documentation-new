@@ -686,6 +686,7 @@ Some Mautic models don't define save and delete events of their own. For these m
 
 Mautic dispatches these events for entities including the following:
 
+* ``Mautic\ApiBundle\Entity\oAuth2\Client``
 * ``Mautic\AssetBundle\Entity\Asset``
 * ``Mautic\CampaignBundle\Entity\Campaign``
 * ``Mautic\CategoryBundle\Entity\Category``
@@ -694,6 +695,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\EmailBundle\Entity\Email``
 * ``Mautic\FormBundle\Entity\Field``
 * ``Mautic\FormBundle\Entity\Form``
+* ``Mautic\LeadBundle\Entity\Company``
 * ``Mautic\LeadBundle\Entity\Import``
 * ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
@@ -713,7 +715,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\WebhookBundle\Entity\Webhook``
 * ``MauticPlugin\MauticFocusBundle\Entity\Focus``
 
-Models that dispatch save and delete events of their own, such as ``Mautic\LeadBundle\Model\CompanyModel``, dispatch only those events and not the generic ones.
+Models that dispatch save and delete events of their own, such as ``Mautic\LeadBundle\Model\ListModel``, dispatch only those events and not the generic ones.
 
 All four events extend ``Mautic\CoreBundle\Event\AbstractEntityEvent``, which provides these methods:
 
@@ -874,7 +876,7 @@ LeadBundle events dispatched by event class
 
 Since Mautic 8, Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custom Fields, Tag merges, import batches, and Contact exports by their event class instead of a ``LeadEvents`` string constant. Key ``getSubscribedEvents()`` on ``EventClass::class``. All the event classes below live in the ``Mautic\LeadBundle\Event`` namespace.
 
-To react when Mautic saves or deletes a Contact, a Custom Field, a Contact note, an import, a Tag, or a device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events in the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your Plugin handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+To react when Mautic saves or deletes a Contact, a Company, a Custom Field, a Contact note, an import, a Tag, or a device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events in the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your Plugin handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\Company``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
 
 ``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
 
@@ -894,12 +896,8 @@ Mautic 8 keeps these ``LeadEvents`` constants because their string values remain
      - ``LeadChangeCompanyEvent``
    * - ``LEAD_LIST_CHANGE``
      - ``ListChangeEvent``
-   * - ``COMPANY_POST_SAVE``
-     - ``CompanyPostSaveEvent``
-   * - ``COMPANY_POST_DELETE``
-     - ``CompanyPostDeleteEvent``
 
-Mautic also keeps ``LEAD_POST_SAVE`` and ``LEAD_POST_DELETE`` as Webhook event type identifiers. Mautic doesn't dispatch events under these names, so subscribe to the generic ``EntityPostSave`` and ``EntityPostDelete`` events for Contact saves and deletes.
+Mautic also keeps ``LEAD_POST_SAVE``, ``LEAD_POST_DELETE``, ``COMPANY_POST_SAVE``, and ``COMPANY_POST_DELETE`` as Webhook event type identifiers. Mautic doesn't dispatch events under these names, so subscribe to the generic ``EntityPostSave`` and ``EntityPostDelete`` events for Contact and Company saves and deletes.
 
 Mautic 8 removes these ``LeadEvents`` constants. Code that still references one of them throws a PHP fatal error - ``Error: Undefined constant``. Subscribe to the event class instead:
 
@@ -941,10 +939,6 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
      - ``TagPreMergeEvent``
    * - ``TAG_POST_MERGE``
      - ``TagPostMergeEvent``
-   * - ``COMPANY_PRE_SAVE``
-     - ``CompanyPreSaveEvent``
-   * - ``COMPANY_PRE_DELETE``
-     - ``CompanyPreDeleteEvent``
    * - ``COMPANY_SOFT_DELETE``
      - ``CompanySoftDeleteEvent``
    * - ``COMPANY_PRE_MERGE``
