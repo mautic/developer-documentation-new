@@ -127,4 +127,4 @@ Set ``variant`` to choose how the field appears:
 
 * ``default`` - the field with the search icon at its start. The label is visible only to screen readers.
 * ``fluid`` - the field with its ``labelText`` shown over it, in a ``form-fluid`` wrapper that matches Mautic's fluid layout for fields.
-* ``expandable`` - a search icon button that opens the field. Use it where space is short, such as in a panel header. When the User clicks the icon, the field opens and gets focus. Pressing Escape clears the field and closes it, and the field also closes when it loses focus while empty.
+* ``expandable`` - a search icon button that opens the field. When the User clicks the icon, the field opens and gets focus. Pressing Escape clears the field and closes it, and the field also closes when it loses focus while empty.
