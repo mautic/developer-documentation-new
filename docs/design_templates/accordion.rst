@@ -52,7 +52,7 @@ Example:
 
 .. code-block:: twig
 
-   {% include '@MauticCore/Helper/accordion.html.twig' with {
+   {% include '@MauticCore/Components/accordion.html.twig' with {
        'items': [
            {
                'id': 'UTM',
@@ -72,7 +72,7 @@ If your content is simple, you can directly include it within the ``items`` arra
 
 .. code-block:: twig
 
-   {% include '@MauticCore/Helper/accordion.html.twig' with {
+   {% include '@MauticCore/Components/accordion.html.twig' with {
        'items': [
            {
                'id': 'Example',
@@ -110,7 +110,7 @@ Here is a complete example that demonstrates how to use the accordion Component 
        {% endfor %}
    {% endset %}
 
-   {% include '@MauticCore/Helper/accordion.html.twig' with {
+   {% include '@MauticCore/Components/accordion.html.twig' with {
        'items': [
            {
                'id': 'UTM',
