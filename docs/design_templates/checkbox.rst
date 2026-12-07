@@ -10,8 +10,8 @@ Checkboxes rendered with ``form_row()``
 
 Mautic's layout template for Symfony fields, ``mautic_form_layout.html.twig``, already uses the Checkbox Component in two blocks. When you render these fields with ``form_row()``, you don't need to include the template yourself.
 
-* The ``checkbox_row`` block renders a ``CheckboxType`` field as one checkbox. It passes the field's ``label``, ``label_html``, ``translation_domain``, ``label_translation_parameters``, and ``attr`` options to the checkbox, and uses the humanized field name when the field has no label. When the field sets ``required``, the checkbox gets the ``required`` attribute.
-* The ``choice_row`` block renders a ``ChoiceType`` field with ``expanded`` and ``multiple`` set to ``true`` as a group of checkboxes. It renders the field's own label before the group with ``form_label()``, and passes one checkbox per choice with that choice's label, ``label_html``, translation options, and attributes. Each checkbox also gets the field's ``attr`` options. This block doesn't pass the field's ``required`` option, so that option doesn't add the ``required`` attribute. A ``required`` key in the field's or a choice's ``attr`` options adds the attribute to the checkbox unless its value is ``false`` or ``null``. When both set the key, the choice's value takes precedence, so a choice can set ``required`` to ``false`` to leave its checkbox without the attribute. Fields with an ``id`` that contains ``config_``, such as fields in Mautic's configuration settings, render their checkboxes with ``form_widget()`` instead of the Checkbox Component.
+* The ``checkbox_row`` block renders a ``CheckboxType`` field as one checkbox. It translates the field's ``label`` with the field's ``translation_domain`` and ``label_translation_parameters`` options, unless ``translation_domain`` is ``false``, and uses the humanized field name when the field has no label. It passes the label to the checkbox with the field's ``label_html`` and ``attr`` options. When the field sets ``required``, the checkbox gets the ``required`` attribute.
+* The ``choice_row`` block renders a ``ChoiceType`` field with ``expanded`` and ``multiple`` set to ``true`` as a group of checkboxes. It renders the field's own label before the group with ``form_label()``, and passes one checkbox per choice with that choice's translated label, ``label_html`` option, and attributes. Each checkbox also gets the field's ``attr`` options. This block doesn't pass the field's ``required`` option, so that option doesn't add the ``required`` attribute. A ``required`` key in the field's or a choice's ``attr`` options adds the attribute to the checkbox unless its value is ``false`` or ``null``. When both set the key, the choice's value takes precedence, so a choice can set ``required`` to ``false`` to leave its checkbox without the attribute. Fields with an ``id`` that contains ``config_``, such as fields in Mautic's configuration settings, render their checkboxes with ``form_widget()`` instead of the Checkbox Component.
 
 Including the template
 **********************
@@ -25,14 +25,14 @@ Include ``@MauticCore/Components/checkbox.html.twig`` with the ``only`` keyword,
        legend: 'plugin.helloworld.channels',
        helpText: 'plugin.helloworld.channels.help',
        items: [
-           { value: 'email', label: 'plugin.helloworld.channel.email', checked: true },
-           { value: 'sms', label: 'plugin.helloworld.channel.sms' }
+           { value: 'email', label: 'plugin.helloworld.channel.email'|trans, checked: true },
+           { value: 'sms', label: 'plugin.helloworld.channel.sms'|trans }
        ]
    } only %}
 
 Without ``only``, Twig also passes every variable of the including template to the Component. The Component reads its options, such as ``required``, ``name``, and ``items``, from those variables, so a parent variable with the same name overrides the option's default. For example, an include inside a Twig block where ``required`` is ``true``, such as the row block of a required Symfony field, adds the ``required`` attribute to every checkbox. With ``only``, the Component receives just the variables you pass.
 
-The template passes ``legend``, ``helpText``, and each item's ``label`` through Twig's ``trans`` filter, so you can pass translation keys or plain strings. It escapes label text as HTML unless you set the item's ``label_html`` key.
+The template passes ``legend`` and ``helpText`` through Twig's ``trans`` filter, so you can pass translation keys or plain strings. It doesn't translate an item's ``label``, so pass translated text, for example with the ``trans`` filter as in the preceding example. It escapes label text as HTML unless you set the item's ``labelHtml`` key.
 
 To render a single checkbox, such as the bulk-select checkbox in a list header, pass one item and add any extra HTML attributes the checkbox needs.
 
@@ -125,19 +125,11 @@ Each entry in ``items`` accepts these keys. All of them are optional.
     * - ``label``
       - string or ``false``
       - Empty string
-      - The label text, or a translation key. The template renders no ``<label>`` when the label is an empty string or ``false``.
-    * - ``label_html``
+      - The label text. The template doesn't translate it, so pass translated text. The template renders no ``<label>`` when the label is an empty string or ``false``.
+    * - ``labelHtml``
       - boolean
       - ``false``
-      - Set to ``true`` to render HTML in the label, such as a link. The template sanitizes the translated label with the ``purify`` filter instead of escaping it.
-    * - ``translation_domain``
-      - string
-      - ``messages``
-      - The translation domain for the label.
-    * - ``label_translation_parameters``
-      - map
-      - Empty map
-      - Parameters for the label's translation string.
+      - Set to ``true`` to render HTML in the label, such as a link. The template sanitizes the label with the ``purify`` filter instead of escaping it.
     * - ``checked``
       - boolean
       - ``false``
@@ -153,7 +145,7 @@ Each entry in ``items`` accepts these keys. All of them are optional.
     * - ``attributes``
       - map
       - Empty map
-      - Extra HTML attributes for the ``<input>``, such as ``data-*`` attributes or an ``onclick`` handler. The template escapes each name and value. Set a value to ``true`` to render a boolean attribute without a value, or to ``false`` or ``null`` to omit the attribute. A ``class`` entry adds its classes to the ``<input>`` after ``form-check-input`` and ``className``.
+      - Extra HTML attributes for the ``<input>``, such as ``data-*`` attributes or an ``onclick`` handler. The template escapes each name and value. Set a value to ``true`` to render a boolean attribute without a value, or to ``false`` or ``null`` to omit the attribute. The template ignores a ``class`` entry, so set extra CSS classes with ``className``.
     * - ``labelAttributes``
       - map
       - Empty map
