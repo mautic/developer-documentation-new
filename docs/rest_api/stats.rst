@@ -181,6 +181,7 @@ Response
           ],
           "email_stats": [
               "copy_id",
+              "date_handover",
               "date_read",
               "date_sent",
               "email_address",
@@ -1284,6 +1285,9 @@ Email send, open, and click statistics.
    * - ``copy_id``
      - int
      - ID of the Email copy
+   * - ``date_handover``
+     - datetime
+     - Date and time when the mail transport accepted the Email for sending - this doesn't confirm delivery to the inbox. Stays ``null`` if the transport doesn't accept the Email.
    * - ``date_read``
      - datetime
      - Date and time when the Contact first read the Email
