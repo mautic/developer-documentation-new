@@ -8,7 +8,6 @@ Use the mail helper to send Email through Mautic's mailer, passing the content t
     <?php
 
     use Mautic\EmailBundle\Helper\MailHelper;
-    use Mautic\LeadBundle\Entity\Lead;
 
     final class ExampleService
     {
@@ -16,7 +15,7 @@ Use the mail helper to send Email through Mautic's mailer, passing the content t
         {
         }
 
-        public function sendMail(string $toAddress, string $toName, string $subject, string $content, Lead $lead): void
+        public function sendMail(string $toAddress, string $toName, string $subject, string $content, array $lead): void
         {
             $mailer = $this->mailHelper->getMailer();
 
@@ -32,7 +31,7 @@ Use the mail helper to send Email through Mautic's mailer, passing the content t
             $mailer->setBody($content);
             $mailer->parsePlainText($content);
 
-            // Optional Contact tracking
+            // Optional Contact tracking; pass the Contact as an array with at least 'id' and 'email' keys
             $mailer->setLead($lead);
             $mailer->setIdHash();
 
@@ -41,9 +40,8 @@ Use the mail helper to send Email through Mautic's mailer, passing the content t
                 // Optionally create a stat to allow a web view, tracking, and so on
                 $mailer->createEmailStat();
             } else {
-                // 'failures' lists the rejected addresses; other entries are error messages
-                $errors           = $mailer->getErrors();
-                $failedRecipients = $errors['failures'] ?? [];
+                // Log or report the error messages
+                $errors = $mailer->getErrors();
             }
         }
     }
@@ -79,22 +77,33 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 
     use Mautic\EmailBundle\Mailer\Exception\BatchQueueMaxException;
 
-    $mailer = $this->mailHelper->getMailer();
-    $failed = [];
+    $mailer  = $this->mailHelper->getMailer();
+    $failed  = [];
+    $pending = [];
 
     // getMailer() resets the subject and body, so set the content after it
     $mailer->enableQueue();
-    $mailer->setEmail($emailEntity);
+
+    // setEmail() returns false if the Email has invalid settings, such as a bad BCC address
+    if (!$mailer->setEmail($emailEntity)) {
+        // Report the errors and fail every recipient without queueing any
+        $errors = $mailer->getErrors();
+        $failed = array_column($emailList, 'email');
+
+        return;
+    }
 
     foreach ($emailList as $email) {
         try {
             $added = $mailer->addTo($email['email'], $email['name']);
         } catch (BatchQueueMaxException) {
             // Queue full, so flush then try again
-            if (!$mailer->flushQueue()) {
-                $errors = $mailer->getErrors();
-                $failed = array_merge($failed, $errors['failures'] ?? []);
-            }
+            $mailer->flushQueue();
+
+            // 'failures' mixes rejected addresses with other entries, so keep only the queued addresses
+            $errors  = $mailer->getErrors();
+            $failed  = array_merge($failed, array_intersect($pending, $errors['failures'] ?? []));
+            $pending = [];
 
             $added = $mailer->addTo($email['email'], $email['name']);
         }
@@ -108,16 +117,17 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
         }
 
         // Queue the message for this recipient, or send it now if the transport doesn't support tokenized sending
-        if (!$mailer->queue(true)) {
+        if ($mailer->queue(true)) {
+            $pending[] = $email['email'];
+        } else {
             $failed[] = $email['email'];
         }
     }
 
     // Flush any remaining queued messages
-    if (!$mailer->flushQueue()) {
-        $errors = $mailer->getErrors();
-        $failed = array_merge($failed, $errors['failures'] ?? []);
-    }
+    $mailer->flushQueue();
+    $errors = $mailer->getErrors();
+    $failed = array_merge($failed, array_intersect($pending, $errors['failures'] ?? []));
 
 .. note::
 
@@ -134,5 +144,7 @@ Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity 
 
     $mailer->attachFile($filePath, $fileName);
     $mailer->attachAsset($asset);
+
+When you set a Contact with ``setLead()``, Mautic records the Asset download against the Email entity, so call ``setEmail()`` before ``attachAsset()``. Without an Email entity, sending the message fails with an error. Call ``setEmail()`` first because it resets the attachments.
 
 Refer to the ``MailHelper`` class for the full list of available functions.
