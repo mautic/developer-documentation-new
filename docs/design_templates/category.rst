@@ -1,7 +1,7 @@
 Category template
 #################
 
-The ``category.html.twig`` template shows the Category of an item, such as an Asset, Campaign, or Email, in Mautic's style. Use it when your Plugin's list or detail views show an entity's Category, so the Category looks the same as it does in Mautic's own views.
+The ``category.html.twig`` template shows the Category of an item, such as an Asset, Campaign, or Email, in Mautic's style. Use it when your Plugin's list or detail views show an entity's Category. The Category then looks the same as it does in Mautic's own views.
 
 The template has two types:
 
@@ -52,7 +52,7 @@ Template options
     * - ``category``
       - Category entity or ``null``
       - None
-      - The Category to show. The template reads its ``title`` and ``color``. When you leave it out or pass ``null``, the template treats the item as having no Category.
+      - The Category to show. The template reads its ``title`` and ``color``. When the ``color`` isn't a hex value, the template uses gray. When you leave it out or pass ``null``, the template treats the item as having no Category.
     * - ``type``
       - string
       - ``expanded``

@@ -118,7 +118,7 @@ See JSON code example.
      - The Category description
    * - ``color``
      - string
-     - The Category color
+     - The Category color as a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``
    * - ``bundle``
      - string
      - The bundle where the Category is available
@@ -210,7 +210,7 @@ Returns a list of Contact Categories available to the User. This list isn't filt
      - The Category description
    * - ``color``
      - string
-     - The Category color
+     - The Category color as a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``
    * - ``bundle``
      - string
      - The bundle where the Category is available
@@ -258,6 +258,9 @@ Create a new Category.
    * - ``bundle``
      - string
      - The bundle where the Category is available
+   * - ``color``
+     - string
+     - Optional. The Category color as a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``. Mautic rejects any other value.
 
 
 **Response**
@@ -323,6 +326,9 @@ To edit a Category and create a new one if the Category isn't found:
    * - bundle
      - string
      - The bundle where the Category is available
+   * - color
+     - string
+     - Optional. The Category color as a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``. Mautic rejects any other value.
 
 
 **Response**
