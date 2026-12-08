@@ -3,7 +3,7 @@ Toggle template
 
 The ``toggle.html.twig`` template renders a toggle switch for a choice between two values, such as on or off. Mautic uses it for yes or no settings such as **Active** and **Allow contacts to restart the campaign**. Use it when your template needs the same switch, so it looks and behaves like the toggles elsewhere in Mautic.
 
-The switch shows the text for its current value next to it, such as 'No' or 'Yes'. Users change the value by clicking the switch, or by focusing it with Tab and pressing Space or Enter. The switch has ``role="switch"`` and an ``aria-checked`` attribute that follows its value, so screen readers announce it as a switch that's on or off. Two hidden radio buttons hold the value, so the browser submits it like any other field.
+The switch shows the text for its current value next to it, such as 'No' or 'Yes'. Users change the value by clicking the switch, dragging its knob to the other side, or focusing it with Tab and pressing Space or Enter. The switch has ``role="switch"`` and an ``aria-checked`` attribute that follows its value, so screen readers announce it as a switch that's on or off. Two hidden radio buttons hold the value, so the browser submits it like any other field.
 
 Toggles in Symfony forms
 ************************
