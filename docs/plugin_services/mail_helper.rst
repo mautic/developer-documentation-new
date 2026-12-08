@@ -86,10 +86,11 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 
     // setEmail() returns false if the Email has invalid settings, such as a bad BCC address
     if (!$mailer->setEmail($emailEntity)) {
-        // Report the errors and fail every recipient without queueing any
+        // Fail every recipient without queueing any
         $errors = $mailer->getErrors();
         $failed = array_column($emailList, 'email');
 
+        // Return, store, or log $failed and $errors so the caller can handle them
         return;
     }
 
@@ -97,10 +98,10 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
         try {
             $added = $mailer->addTo($email['email'], $email['name']);
         } catch (BatchQueueMaxException) {
-            // Queue full, so flush then try again
-            $mailer->flushQueue();
+            // Queue full, so flush then try again; keep the BCC so later batches still send it
+            $mailer->flushQueue(['To', 'Cc']);
 
-            // 'failures' mixes rejected addresses with other entries, so keep only the queued addresses
+            // 'failures' holds the addresses of a failed flush mixed with other entries, such as integer keys, so keep only the queued addresses
             $errors  = $mailer->getErrors();
             $failed  = array_merge($failed, array_intersect($pending, $errors['failures'] ?? []));
             $pending = [];
@@ -129,6 +130,8 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
     $errors = $mailer->getErrors();
     $failed = array_merge($failed, array_intersect($pending, $errors['failures'] ?? []));
 
+    // Return, store, or log $failed and $errors so the caller can handle them
+
 .. note::
 
    Queueing only activates when the transport supports tokenized sending. For other transports, ``queue()`` sends each message immediately, so this code works in both cases.
@@ -136,7 +139,7 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 Attachments
 ***********
 
-Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity ``Mautic\AssetBundle\Entity\Asset``, use ``attachAsset()``:
+Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity ``Mautic\AssetBundle\Entity\Asset``, use ``attachAsset()``. Mautic ignores an Asset that isn't active and sends the Email without it, so activate the Asset first:
 
 .. code-block:: php
 
