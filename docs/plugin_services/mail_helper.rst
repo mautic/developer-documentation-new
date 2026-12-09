@@ -75,7 +75,7 @@ Set a Contact with ``setLead()`` too. An Email entity always has Dynamic Content
 Batch sending with the queue
 ****************************
 
-With tokenized sending, Mautic hands the transport one message for a batch of recipients, along with each recipient's tokens. Tokenized sending needs a transport that implements ``Mautic\EmailBundle\Mailer\Transport\TokenTransportInterface``. Mautic turns it off when the ``smime_signing_enabled`` configuration parameter enables S/MIME signing.
+With tokenized sending, Mautic hands the transport one message for a batch of recipients, along with each recipient's tokens. Tokenized sending needs a transport that implements ``Mautic\EmailBundle\Mailer\Transport\TokenTransportInterface``. Mautic turns it off when the ``smime_signing_enabled`` configuration parameter turns on message signing.
 
 The mail helper exposes tokenized sending through its ``enableQueue()``, ``queue()``, and ``flushQueue()`` functions. When you send the same Email to a batch of Contacts, call ``enableQueue()``. For each recipient, set the Contact with ``setLead()`` and ``setIdHash()``, add the recipient, call ``queue()``, and create the stat with ``createEmailStat()``. Then send the pending messages with ``flushQueue()`` rather than calling ``send()`` for each recipient. Mautic fills Contact field tokens from the Contact and links the stat to it. Without ``setLead()``, ``queue(true)`` throws a ``TypeError`` for an Email entity, as it does for ``send(true)``. Without ``setIdHash()``, the Email has no tracking hash, and ``createEmailStat()`` creates a stat with an empty hash. Without ``createEmailStat()``, Mautic records no stat.
 
