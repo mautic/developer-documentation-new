@@ -75,6 +75,7 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 
     <?php
 
+    use Mautic\EmailBundle\Helper\MailHelper;
     use Mautic\EmailBundle\Mailer\Exception\BatchQueueMaxException;
 
     $mailer  = $this->mailHelper->getMailer();
@@ -114,15 +115,19 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
         }
 
         if (!$added) {
-            // Clear the errors so they don't stop the next send
-            $mailer->clearErrors();
+            // getErrors() returns the reason and clears it so it doesn't stop the next send
+            $errors   = array_merge_recursive($errors, $mailer->getErrors());
             $failed[] = $email['email'];
 
             continue;
         }
 
         // Queue the message for this recipient, or send it now if the transport doesn't support tokenized sending
-        if ($mailer->queue(true)) {
+        // QUEUE_RETURN_ERRORS returns the errors of an immediate send, which the default mode clears
+        [$queued, $queueErrors] = $mailer->queue(true, MailHelper::QUEUE_RETURN_ERRORS);
+        $errors                 = array_merge_recursive($errors, $queueErrors);
+
+        if ($queued) {
             $pending[] = $email['email'];
         } else {
             $failed[] = $email['email'];
@@ -144,7 +149,7 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 Attachments
 ***********
 
-Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity ``Mautic\AssetBundle\Entity\Asset``, use ``attachAsset()``. Mautic attaches the Asset only when the Asset is active, the current time is within its ``publishUp`` and ``publishDown`` dates, and its Category is active. Otherwise, Mautic sends the Email without the Asset and without an error:
+Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity ``Mautic\AssetBundle\Entity\Asset``, use ``attachAsset()``. Mautic attaches the Asset only when the Asset is active. If the Asset has a Category, the Category must also be active. If the Asset has a ``publishUp`` or ``publishDown`` date, the current time must be on or after ``publishUp`` and before ``publishDown``. Otherwise, Mautic sends the Email without the Asset and without an error:
 
 .. code-block:: php
 
