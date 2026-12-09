@@ -32,6 +32,7 @@ Use the mail helper to send Email through Mautic's mailer, passing the content t
             $mailer->parsePlainText($content);
 
             // Optional Contact tracking; pass the Contact as an array with at least 'id' and 'email' keys
+            // Without a Contact, Contact field tokens such as {contactfield=firstname} stay as literal text
             $mailer->setLead($lead);
             $mailer->setIdHash();
 
@@ -177,6 +178,8 @@ Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity 
     $mailer->attachFile($filePath, $fileName);
     $mailer->attachAsset($asset);
 
-When you set a Contact with ``setLead()``, Mautic records the Asset download against the Email entity, so call ``setEmail()`` before ``attachAsset()``. Without an Email entity, sending the message fails with an error. Call ``setEmail()`` first because it resets the attachments.
+Call ``setEmail()`` before ``attachAsset()``. ``setEmail()`` removes the Assets added with ``attachAsset()``, but keeps the files added with ``attachFile()``.
+
+When you set a Contact with ``setLead()``, ``attachAsset()`` needs an Email entity. Without one, ``send()`` throws a PHP ``Error`` instead of returning ``false``. With an Email entity, Mautic records a download for the Contact and the Email, but only during a web request. When the Email sends from a command, such as a Cron job, Mautic records no download.
 
 Refer to the ``MailHelper`` class for the full list of available functions.
