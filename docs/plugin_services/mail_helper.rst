@@ -80,6 +80,7 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
     $mailer  = $this->mailHelper->getMailer();
     $failed  = [];
     $pending = [];
+    $errors  = [];
 
     // getMailer() resets the subject and body, so set the content after it
     $mailer->enableQueue();
@@ -102,9 +103,12 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
             $mailer->flushQueue(['To', 'Cc']);
 
             // 'failures' holds the addresses of a failed flush mixed with other entries, such as integer keys, so keep only the queued addresses
-            $errors  = $mailer->getErrors();
-            $failed  = array_merge($failed, array_intersect($pending, $errors['failures'] ?? []));
-            $pending = [];
+            $flushErrors = $mailer->getErrors();
+            $failed      = array_merge($failed, array_intersect($pending, $flushErrors['failures'] ?? []));
+            $pending     = [];
+
+            // getErrors() clears the errors, so keep each flush's errors
+            $errors = array_merge_recursive($errors, $flushErrors);
 
             $added = $mailer->addTo($email['email'], $email['name']);
         }
@@ -127,8 +131,9 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 
     // Flush any remaining queued messages
     $mailer->flushQueue();
-    $errors = $mailer->getErrors();
-    $failed = array_merge($failed, array_intersect($pending, $errors['failures'] ?? []));
+    $flushErrors = $mailer->getErrors();
+    $failed      = array_merge($failed, array_intersect($pending, $flushErrors['failures'] ?? []));
+    $errors      = array_merge_recursive($errors, $flushErrors);
 
     // Return, store, or log $failed and $errors so the caller can handle them
 
@@ -139,7 +144,7 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 Attachments
 ***********
 
-Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity ``Mautic\AssetBundle\Entity\Asset``, use ``attachAsset()``. Mautic ignores an Asset that isn't active and sends the Email without it, so activate the Asset first:
+Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity ``Mautic\AssetBundle\Entity\Asset``, use ``attachAsset()``. Mautic attaches the Asset only when the Asset is active, the current time is within its ``publishUp`` and ``publishDown`` dates, and its Category is active. Otherwise, Mautic sends the Email without the Asset and without an error:
 
 .. code-block:: php
 
