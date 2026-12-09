@@ -32,6 +32,7 @@ Use the mail helper to send Email through Mautic's mailer, passing the content t
             $mailer->parsePlainText($content);
 
             // Optional Contact tracking; pass the Contact as an array with at least 'id' and 'email' keys
+            // Without a Contact, Mautic leaves Contact field tokens such as {contactfield=firstname} as written
             $mailer->setLead($lead);
             $mailer->setIdHash();
 
@@ -76,7 +77,7 @@ Batch sending with the queue
 
 With tokenized sending, Mautic hands the transport one message for a batch of recipients, along with each recipient's tokens. Tokenized sending needs a transport that implements ``Mautic\EmailBundle\Mailer\Transport\TokenTransportInterface``. Mautic turns it off when the ``smime_signing_enabled`` configuration parameter enables S/MIME signing.
 
-The mail helper exposes tokenized sending through its ``enableQueue()``, ``queue()``, and ``flushQueue()`` functions. When you send the same Email to a batch of Contacts, call ``enableQueue()``. For each recipient, set the Contact with ``setLead()`` and ``setIdHash()``, add the recipient, call ``queue()``, and create the stat with ``createEmailStat()``. Then send the pending messages with ``flushQueue()`` rather than calling ``send()`` for each recipient. Mautic fills Contact field tokens from the Contact and links the stat to it. Without ``setLead()``, ``queue(true)`` throws a ``TypeError`` for an Email entity, as it does for ``send(true)``. Without ``setIdHash()``, the Email has no tracking hash, and without ``createEmailStat()``, Mautic records no stat.
+The mail helper exposes tokenized sending through its ``enableQueue()``, ``queue()``, and ``flushQueue()`` functions. When you send the same Email to a batch of Contacts, call ``enableQueue()``. For each recipient, set the Contact with ``setLead()`` and ``setIdHash()``, add the recipient, call ``queue()``, and create the stat with ``createEmailStat()``. Then send the pending messages with ``flushQueue()`` rather than calling ``send()`` for each recipient. Mautic fills Contact field tokens from the Contact and links the stat to it. Without ``setLead()``, ``queue(true)`` throws a ``TypeError`` for an Email entity, as it does for ``send(true)``. Without ``setIdHash()``, the Email has no tracking hash, and ``createEmailStat()`` creates a stat with an empty hash. Without ``createEmailStat()``, Mautic records no stat.
 
 When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mautic\EmailBundle\Mailer\Exception\BatchQueueMaxException``. Catch it, flush the queue, then add the recipient again:
 
@@ -177,6 +178,10 @@ Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity 
     $mailer->attachFile($filePath, $fileName);
     $mailer->attachAsset($asset);
 
-When you set a Contact with ``setLead()``, Mautic records the Asset download against the Email entity, so call ``setEmail()`` before ``attachAsset()``. Without an Email entity, sending the message fails with an error. Call ``setEmail()`` first because it resets the attachments.
+Call ``setEmail()`` before ``attachAsset()``. ``setEmail()`` replaces any Assets added with ``attachAsset()`` with the Email entity's own Asset attachments. Files added with ``attachFile()`` stay attached.
+
+When you set a Contact with ``setLead()``, Mautic records each Asset it sends against the Email entity, so ``attachAsset()`` needs one. Without an Email entity, ``send()`` throws an ``Error``: 'Call to a member function getId() on null'.
+
+After a successful send, Mautic adds the send to the Asset's download counts. It writes a download record with the Contact and the Email only during a web request. A command such as a Cron job writes no record. The record doesn't store the Asset.
 
 Refer to the ``MailHelper`` class for the full list of available functions.
