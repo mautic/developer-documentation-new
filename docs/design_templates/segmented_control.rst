@@ -171,6 +171,9 @@ Each entry in ``options`` accepts these keys. You must set ``value`` and ``label
     * - ``label_translation_parameters``
       - array
       - Parameters for the translation of the option's ``label``.
+    * - ``attr``
+      - array
+      - Extra HTML attributes for the option's radio button, keyed by attribute name. A ``class`` key adds CSS classes to the radio button. The template leaves out attributes whose value is ``false``.
 
 Initializing the control with JavaScript
 ****************************************
