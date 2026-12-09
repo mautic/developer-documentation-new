@@ -67,7 +67,9 @@ If you have an Email entity of type ``Mautic\EmailBundle\Entity\Email``, pass it
 Batch sending with the queue
 ****************************
 
-Some transports, such as Mandrill, support tokenized Email for multiple recipients. The mail helper exposes this feature through its ``enableQueue()``, ``queue()``, and ``flushQueue()`` functions. When you send the same Email to a batch of Contacts, enable tokenized sending with ``enableQueue()``. Call ``queue()`` after you add each recipient, then send the pending messages with ``flushQueue()`` rather than calling ``send()`` for each recipient.
+With tokenized sending, Mautic hands the transport one message for a batch of recipients, along with each recipient's tokens. Tokenized sending needs a transport that implements ``Mautic\EmailBundle\Mailer\Transport\TokenTransportInterface``. Mautic turns it off when the ``smime_signing_enabled`` configuration parameter enables S/MIME signing.
+
+The mail helper exposes tokenized sending through its ``enableQueue()``, ``queue()``, and ``flushQueue()`` functions. When you send the same Email to a batch of Contacts, call ``enableQueue()``. For each recipient, set the Contact with ``setLead()`` and ``setIdHash()``, add the recipient, call ``queue()``, and create the stat with ``createEmailStat()``. Then send the pending messages with ``flushQueue()`` rather than calling ``send()`` for each recipient. Mautic fills Contact field tokens from the Contact and links the stat to it. Without these calls, Contact field tokens are empty, the Email has no tracking hash, and Mautic records no stat.
 
 When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mautic\EmailBundle\Mailer\Exception\BatchQueueMaxException``. Catch it, flush the queue, then add the recipient again:
 
@@ -90,15 +92,22 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
     if (!$mailer->setEmail($emailEntity)) {
         // Fail every recipient without queueing any
         $errors = $mailer->getErrors();
-        $failed = array_column($emailList, 'email');
+        $failed = array_column($contacts, 'email');
 
         // Return, store, or log $failed and $errors so the caller can handle them
         return;
     }
 
-    foreach ($emailList as $email) {
+    // Each Contact is an array with at least 'id' and 'email' keys, plus the fields its tokens use
+    foreach ($contacts as $contact) {
+        // Set the Contact for tokens, tracking, and the stat; setIdHash() generates a tracking hash
+        $mailer->setLead($contact);
+        $mailer->setIdHash();
+
+        $name = trim(($contact['firstname'] ?? '').' '.($contact['lastname'] ?? ''));
+
         try {
-            $added = $mailer->addTo($email['email'], $email['name']);
+            $added = $mailer->addTo($contact['email'], $name);
         } catch (BatchQueueMaxException) {
             // Queue full, so flush then try again; keep the BCC so later batches still send it
             $mailer->flushQueue(['To', 'Cc']);
@@ -111,13 +120,13 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
             // getErrors() clears the errors, so keep each flush's errors
             $errors = array_merge_recursive($errors, $flushErrors);
 
-            $added = $mailer->addTo($email['email'], $email['name']);
+            $added = $mailer->addTo($contact['email'], $name);
         }
 
         if (!$added) {
             // getErrors() returns the reason and clears it so it doesn't stop the next send
             $errors   = array_merge_recursive($errors, $mailer->getErrors());
-            $failed[] = $email['email'];
+            $failed[] = $contact['email'];
 
             continue;
         }
@@ -128,9 +137,12 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
         $errors                 = array_merge_recursive($errors, $queueErrors);
 
         if ($queued) {
-            $pending[] = $email['email'];
+            // Create the stat for a web view, tracking, and so on
+            // If a later flush fails this address, its stat remains, so handle it along with $failed
+            $mailer->createEmailStat();
+            $pending[] = $contact['email'];
         } else {
-            $failed[] = $email['email'];
+            $failed[] = $contact['email'];
         }
     }
 
@@ -144,7 +156,7 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
 
 .. note::
 
-   Queueing only activates when the transport supports tokenized sending. For other transports, ``queue()`` sends each message immediately, so this code works in both cases.
+   When tokenized sending isn't available, ``enableQueue()`` has no effect and ``queue()`` sends each message immediately, so this code works in both cases.
 
 Attachments
 ***********
