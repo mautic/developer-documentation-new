@@ -335,7 +335,7 @@ Create a new Asset. There are 2 options: local or remote Asset.
      - Either URL for remote file or filename for local file
    * - ``trackDownloads``
      - boolean
-     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, the new Asset gets the value of the global download tracking setting in the Tracking settings.
+     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. When **Anonymize IP** is on, Mautic doesn't match the visitor's IP address against the excluded IP addresses. It can then link downloads from them. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, the new Asset gets the value of the global download tracking setting in the Tracking settings.
 
 
 **Response**
@@ -405,7 +405,7 @@ To edit a Asset and create a new one if the Asset isn't found:
      - Either URL for remote file or filename for local file
    * - ``trackDownloads``
      - boolean
-     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, ``PATCH`` and a ``PUT`` that edits an existing Asset keep its current value. When ``PUT`` creates an Asset and you leave it out, the new Asset gets the value of the global download tracking setting in the Tracking settings.
+     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. When **Anonymize IP** is on, Mautic doesn't match the visitor's IP address against the excluded IP addresses. It can then link downloads from them. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, ``PATCH`` and a ``PUT`` that edits an existing Asset keep its current value. When ``PUT`` creates an Asset and you leave it out, the new Asset gets the value of the global download tracking setting in the Tracking settings.
 
 
 **Response**
