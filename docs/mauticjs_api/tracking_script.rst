@@ -221,7 +221,7 @@ Client-side runtime globals
 The split scripts expose a small set of client-side global variables and an event so that code can detect which layers have loaded:
 
 * ``MauticJS.runtimeReady`` - set to ``true`` once the runtime bootstrap has loaded. Tracking code guards on it before running.
-* ``MauticJS.trackingEnabled`` - ``false`` in the essential or runtime build and ``true`` once the tracking layer loads.
+* ``MauticJS.trackingEnabled`` - ``false`` in the essential or runtime build and ``true`` once the tracking layer loads. ``MauticJS.withdrawTrackingConsent()`` sets it back to ``false``.
 * ``MauticJS.requestWithCredentials`` - ``false`` by default in the essential or runtime build and ``true`` once tracking loads.
 * ``mauticEssentialReady`` - a convention event, not something the generated runtime emits on its own. The authoritative readiness flag is ``MauticJS.runtimeReady``. The consent-managed essential loader snippet - the copy-paste snippet that loads ``/mautic-essential.js`` - dispatches ``mauticEssentialReady`` once ``MauticJS.runtimeReady === true`` by calling ``MauticJS.dispatchEvent('mauticEssentialReady')``. That helper builds a native ``CustomEvent`` and dispatches it on ``document``, so browser-side code following the split-script loader pattern can rely on it as a readiness hook and listen with ``document.addEventListener('mauticEssentialReady', ...)``.
 
@@ -610,6 +610,53 @@ If not, then it simply returns the argument passed to it.
    var json = MauticJS.parseTextToJSON(text);
 
    alert(json); // Will show 'not valid json'
+
+``MauticJS.withdrawTrackingConsent(callback)``
+==============================================
+
+Call this method from a consent manager when a visitor withdraws tracking consent. It's part of the ``TRACKING`` scope, so ``/mtc.js`` and ``/mautic-tracking.js`` include it, but ``/mautic-essential.js`` doesn't.
+
+The method takes these steps:
+
+#. Sets ``MauticJS.trackingEnabled`` to ``false``, so the webpage sends no more tracking requests, such as the ``mt('send', 'pageview')`` requests to ``/mtc/event``. The tracking script also stops reading identifiers from local storage and stops adding them to requests.
+#. Waits for page event requests to ``/mtc/event`` that are still on their way, for up to 10 seconds. Mautic's answer to such a request sets its ``mautic_device_id`` cookie again, so the withdrawal goes out after it and Mautic forgets that device too. The tracking script doesn't store the IDs from that answer on the website.
+#. Sends a ``POST`` request to ``/mtc/withdraw`` with the device IDs that the website's ``mautic_device_id`` cookie and local storage hold.
+#. After Mautic responds with ``{"success": 1}``, removes ``mtc_id`` and ``mautic_device_id`` from the website's cookies and local storage.
+#. If the request fails, sends the withdrawal again with ``navigator.sendBeacon()``. That request needs no CORS answer, and the browser sends Mautic's cookies with it, so Mautic acts on it. The script can't read Mautic's response to it, so it keeps the device IDs on the website.
+
+The optional ``callback`` receives two arguments:
+
+* ``success`` - ``true`` when Mautic responds with ``{"success": 1}``. ``false`` when the request fails or Mautic responds with anything else.
+* ``sent`` - ``true`` when ``success`` is ``false`` but the script sent the withdrawal with ``navigator.sendBeacon()``. Mautic acts on that request but can't confirm it.
+
+The method keeps the device IDs on the website until Mautic confirms, so after ``false`` you can call it again.
+
+The website might be on a different domain than Mautic, with **Restrict Domains** set to **Yes** in Mautic's CORS settings. Then add the website's domain to **Valid Domains**, as for tracking requests to ``/mtc/event``. Otherwise, the browser blocks Mautic's answer to ``/mtc/withdraw``. The callback then receives ``false`` and ``true``, and the device IDs stay on the website until a later call succeeds.
+
+.. code-block:: js
+
+   MauticJS.withdrawTrackingConsent(function (success, sent) {
+       if (success) {
+           MauticJS.log('Mautic forgot this browser');
+       } else if (sent) {
+           MauticJS.log('Withdrawal sent, but Mautic could not confirm it');
+       } else {
+           MauticJS.log('Withdrawal request failed');
+       }
+   });
+
+When the tracking script isn't loaded, a consent manager can send the ``POST /mtc/withdraw`` request itself, with credentials so that the browser includes Mautic's cookies. Mautic takes the device IDs from its ``mautic_device_id`` cookie and from an optional ``mautic_device_id`` request parameter, which can hold two device IDs separated by commas. Mautic ignores any device IDs after the first two. For each device ID, Mautic removes the tracking ID from the matching device, so that ID no longer identifies the Contact. Mautic doesn't change the Contact's other devices, and it never looks up a device by Contact ID. Mautic keeps one device per Contact for each combination of device type, brand, model, and operating system. Two browsers on the same device can therefore share a device ID. In that case, the other browser's device ID also stops identifying the Contact. Mautic also expires its ``mautic_device_id``, ``mtc_id``, ``mautic_referer_id``, and ``mautic_session_id`` cookies, then responds with ``{"success": 1}``. If a User has logged in to Mautic in that browser, Mautic changes nothing and responds with ``{"success": 0}``. The endpoint accepts only ``POST`` requests. It takes no token and accepts requests from any origin. That way, a consent manager on any website can reach it, also with a plain ``POST`` that needs no CORS answer. Another website can only use it to make the browser anonymous to Mautic again.
+
+The endpoint only expires cookies on Mautic's domain. If a consent manager calls it directly, the consent manager also removes ``mtc_id`` and ``mautic_device_id`` from the website's cookies and local storage.
+
+Withdrawal only removes the link between the browser's device IDs and the Contact. Mautic doesn't delete or change the Contact, and it doesn't record the withdrawal. The Contact's recorded activity stays until the website deletes the Contact or removes that data. This includes its hits, which still hold the old device ID, its IP addresses, Form submissions, and Asset downloads.
+
+Withdrawal covers website pages that load the tracking script. It doesn't cover Mautic Landing Pages or tracked links, which Mautic tracks on the server:
+
+* Mautic records every Landing Page view on the server, and Landing Pages load ``/mtc.js`` themselves. If the visitor opens or reloads a Landing Page after withdrawing consent, Mautic tracks the browser again, whatever the consent manager does.
+* Mautic records clicks on tracked links on the server.
+
+The ``track_contact_by_ip`` setting is **Identify visitors by IP** in the tracking settings. When it's on, Mautic can link the browser's next request from the same IP address back to the old Contact.
 
 ``MauticJS.insertScript(scriptUrl)``
 ====================================
