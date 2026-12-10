@@ -179,4 +179,4 @@ Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity 
 
 When you set a Contact with ``setLead()``, Mautic records the Asset download against the Email entity. Without an Email entity, ``send()`` throws a PHP ``Error`` and sends nothing. Call ``setEmail()`` before ``attachAsset()``, because ``setEmail()`` removes any Assets you attached before it. It doesn't remove files you attached with ``attachFile()``. Mautic records the download only when the send runs during a web request. A send from a command, such as a Cron job, doesn't record it.
 
-Refer to the ``MailHelper`` class for the full list of available functions.
+For the full list of available methods, see the :xref:`MailHelper class 7.0` source code.
