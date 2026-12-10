@@ -184,4 +184,4 @@ When you set a Contact with ``setLead()``, Mautic records each Asset it sends ag
 
 After a successful send, Mautic adds the send to the Asset's download counts, unless **Record aggregate analytics** is off in the tracking settings. It writes a download record with the Contact and the Email only during a web request. The Asset's **Track downloads** setting must also be on, and Mautic must be able to track the request. It doesn't track bots, excluded IP addresses, or browsers that send a privacy signal. A command such as a Cron job writes no record. The record doesn't store the Asset.
 
-Refer to the ``MailHelper`` class for the full list of available functions.
+For the full list of available methods, see the :xref:`MailHelper class 7.x` source code.
