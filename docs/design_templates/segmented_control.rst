@@ -1,16 +1,16 @@
 Segmented control template
 ##########################
 
-The ``segmented-control.html.twig`` template renders a segmented control, a row of mutually exclusive options shown side by side. Use it for a choice between two to four short options that fit on one line, such as Contact or Company, so Users see every option without opening a drop-down. Mautic uses it for settings such as **Storage Location** on Assets and **Fetch Interactions From** in the Campaign settings.
+The ``segmented-control.html.twig`` template renders a segmented control, a row of mutually exclusive options shown side by side. Use it for a choice between two to four short options that fit on one line, such as Contact or Company. Users then see every option without opening a drop-down. Mautic uses it for settings such as **Storage Location** on Assets and **Fetch Interactions From** in the Campaign settings.
 
 For a single yes or no choice, use ``YesNoButtonGroupType`` instead. For more than four options, or options with long labels, use a select field.
 
-Each option is a radio button with a label, and a sliding indicator marks the selected option. Users select an option by clicking it, by moving through the options with the arrow keys, or by pressing the selected option and dragging the indicator to another option. The control has ``role="radiogroup"``, so screen readers announce it as a group of options.
+Each option is a radio button with a label, and a sliding indicator marks the selected option. Users select an option by clicking it or by moving through the options with the arrow keys. They can also drag the indicator from the selected option to another option. The control has ``role="radiogroup"``, so screen readers announce it as a group of options.
 
-Segmented controls in Symfony forms
-***********************************
+Segmented control fields
+************************
 
-To add a segmented control to a Symfony form in your Plugin, add a field with the ``Mautic\CoreBundle\Form\Type\SegmentedControlType`` type. The field is a Symfony ``ChoiceType`` field that allows one choice, so it accepts options such as ``choices``, ``label``, ``data``, and ``disabled``.
+To add a segmented control field in your Plugin, use the ``Mautic\CoreBundle\Form\Type\SegmentedControlType`` field type. It's a single-choice Symfony ``ChoiceType`` field, so it accepts options such as ``choices``, ``label``, ``data``, and ``disabled``.
 
 .. code-block:: php
 
@@ -39,7 +39,7 @@ To add a segmented control to a Symfony form in your Plugin, add a field with th
        }
    }
 
-When you render the field with ``form_row()``, Mautic's layout template for Symfony fields, ``mautic_form_layout.html.twig``, shows the field's label and includes the segmented control template for you. The control also uses the label as its ``aria-label``. The browser submits the value of the selected option as the field's value, so the field works like any other single-choice field when you handle the submitted form.
+When you render the field with ``form_row()``, Mautic's ``mautic_form_layout.html.twig`` layout template shows the field's label and includes the segmented control template for you. The control also uses the label as its ``aria-label``. The browser submits the selected option's value as the field's value. You handle it like the value of any other single-choice field.
 
 The layout passes the field's ``attr`` options to every radio button, except ``class`` and ``tooltip``. It adds ``class`` to the control's wrapper ``<div>`` instead. You don't need to set a ``class`` such as ``form-control`` on the field.
 
@@ -47,12 +47,12 @@ To show the field's value without letting Users change it, set ``'attr' => ['rea
 
 ``SegmentedControlType`` adds one option, ``draggable``, which defaults to ``true``. Set it to ``false`` to turn off dragging the indicator. Users can still click options and use the arrow keys.
 
-To set the control's size, give options equal widths, show icons, or change how fast the indicator slides, include the template directly as described in the next section.
+Some settings need the template itself, such as the control's size, equal option widths, icons, and the indicator's slide speed. For these, include the template directly as described in the next section.
 
 Including the template
 **********************
 
-To render a segmented control outside a Symfony form, include ``@MauticCore/Components/segmented-control.html.twig`` with the ``only`` keyword, and pass an ``options`` array with one entry per option.
+To render a segmented control without ``SegmentedControlType``, include ``@MauticCore/Components/segmented-control.html.twig`` with the ``only`` keyword, and pass an ``options`` array with one entry per option.
 
 .. code-block:: twig
 
@@ -102,7 +102,7 @@ You must set ``options``. All other options are optional.
     * - ``label``
       - string
       - None
-      - The control's ``aria-label``, which tells screen readers what the options choose. The template doesn't show it on the page.
+      - The control's ``aria-label``, which tells screen readers what the options choose. The template doesn't display it.
     * - ``translation_domain``
       - string or boolean
       - None
@@ -178,7 +178,7 @@ Each entry in ``options`` accepts these keys. You must set ``value`` and ``label
 Initializing the control with JavaScript
 ****************************************
 
-Mautic positions the indicator and turns on dragging when it loads a page or AJAX content. If your JavaScript adds a segmented control to the page in another way, call ``Mautic.initSegmentedControl()`` with the element or selector that contains it. Calling it again for a control that's already initialized moves the indicator back under the selected option.
+Mautic positions the indicator and turns on dragging on initial load and after it loads AJAX content. If your JavaScript adds a segmented control in another way, call ``Mautic.initSegmentedControl()`` with the element or selector that contains it. Calling it again for a control that's already initialized moves the indicator back under the selected option.
 
 .. code-block:: javascript
 
