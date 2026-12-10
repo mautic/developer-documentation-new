@@ -177,4 +177,4 @@ Attach files to an Email with ``attachFile()``. To attach a Mautic Asset entity 
 
 When you set a Contact with ``setLead()``, Mautic records an Asset download for the Contact against the Email entity. It records the download only when the send runs during a web request, not when it runs from the command line. If you attach an Asset and set a Contact without an Email entity, ``send()`` throws an ``Error`` because it reads the Email entity's ID. Call ``setEmail()`` before ``attachAsset()``, because ``setEmail()`` removes the Assets you attached before it. Files you attach with ``attachFile()`` stay attached.
 
-Refer to the ``MailHelper`` class for the full list of available functions.
+For the full list of available methods, see the :xref:`MailHelper class 6.0` source code.
