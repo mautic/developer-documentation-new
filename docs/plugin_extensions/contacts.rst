@@ -296,6 +296,8 @@ A Contact can turn off tracking in the Preference Center. After Mautic stores a 
 
 Mautic dispatches the event when a Contact changes their choice in the Preference Center. It also dispatches it when it turns tracking off for a merged Contact because the other Contact had turned it off. Mautic itself subscribes to the event to stop recognizing a Contact who turns off tracking. It expires the Contact's tracking cookies and removes the tracking ID from each of the Contact's devices.
 
+Mautic stores the choice before it dispatches the event, so an exception in a listener doesn't undo the choice. Mautic catches the exception and logs it. Listeners that haven't run yet don't receive the event.
+
 .. code-block:: PHP
 
   <?php
