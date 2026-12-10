@@ -630,6 +630,17 @@ When the website is on a different domain than Mautic and you set **Restrict Dom
 
 When the tracking script isn't loaded, a consent manager can send the ``POST /mtc/withdraw`` request itself, with credentials so that the browser includes Mautic's cookies. Mautic takes the device IDs from its ``mautic_device_id`` cookie and from an optional ``mautic_device_id`` request parameter, which can hold two device IDs separated by commas. Mautic ignores any device IDs after the first two. For each device ID, Mautic removes the tracking ID from the matching device, so that ID no longer identifies the Contact. Mautic doesn't change the Contact's other devices, and it never looks up a device by Contact ID. Mautic keeps one device per Contact for each combination of device type, brand, model, and operating system, so two browsers on the same device can share a device ID. In that case, the other browser's device ID also stops identifying the Contact. Mautic also expires its ``mautic_device_id``, ``mtc_id``, ``mautic_referer_id``, and ``mautic_session_id`` cookies, then responds with ``{"success": 1}``. If a User has logged in to Mautic in that browser, Mautic changes nothing and responds with ``{"success": 0}``. The endpoint accepts only ``POST`` requests.
 
+The endpoint only expires cookies on Mautic's domain. If a consent manager calls it directly, the consent manager also removes ``mtc_id`` and ``mautic_device_id`` from the website's cookies and local storage.
+
+Withdrawal only removes the link between the browser's device IDs and the Contact. Mautic doesn't delete or change the Contact, and it doesn't record the withdrawal. The Contact's recorded activity stays until the website deletes the Contact or removes that data. This includes its hits, which still hold the old device ID, its IP addresses, Form submissions, and Asset downloads.
+
+Withdrawal covers website pages that load the tracking script. It doesn't cover Mautic Landing Pages or tracked links, which Mautic tracks on the server:
+
+* Mautic records every Landing Page view on the server, and Landing Pages load ``/mtc.js`` themselves. If the visitor opens or reloads a Landing Page after withdrawing consent, Mautic tracks the browser again, whatever the consent manager does.
+* Mautic records clicks on tracked links on the server.
+
+The ``track_contact_by_ip`` setting is **Identify visitors by IP** in the tracking settings. When it's on, Mautic can link the browser's next request from the same IP address back to the old Contact.
+
 ``MauticJS.insertScript(scriptUrl)``
 ====================================
 
