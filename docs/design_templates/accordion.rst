@@ -44,9 +44,11 @@ Define the content you want to include in the accordion. For example, if you wan
 Include the ``accordion.html.twig`` template in your main template and pass an array of items. Each item should have:
 
 - ``id``: a unique identifier.
-- ``title``: the title of the accordion item.
-- ``padding_inline``: optional boolean to control padding within the content. Defaults to true if not defined. 
+- ``heading``: the heading of the accordion item.
+- ``paddingInline``: optional boolean to control padding within the content. Defaults to true if not defined.
 - ``content``: the content displays when the item expands.
+
+To set the ``id`` of the accordion's ``<ul>`` element, pass an ``id`` option next to ``items``. It defaults to ``accordion``. Give each accordion in a template its own ``id``, because expanding an item collapses the other items in the accordion with that ``id``.
 
 Example:
 
@@ -56,8 +58,8 @@ Example:
        'items': [
            {
                'id': 'UTM',
-               'title': 'mautic.email.utm_tags',
-               'padding_inline': false,
+               'heading': 'mautic.email.utm_tags',
+               'paddingInline': false,
                'content': utmTagsContent,
            }
        ]
@@ -76,8 +78,8 @@ If your content is simple, you can directly include it within the ``items`` arra
        'items': [
            {
                'id': 'Example',
-               'title': 'Example Title',
-               'padding_inline': true,
+               'heading': 'Example Title',
+               'paddingInline': true,
                'content': '<p>This is a simple content example.</p>',
            }
        ]
@@ -114,8 +116,8 @@ Here is a complete example that demonstrates how to use the accordion Component 
        'items': [
            {
                'id': 'UTM',
-               'title': 'mautic.email.utm_tags',
-               'padding_inline': false,
+               'heading': 'mautic.email.utm_tags',
+               'paddingInline': false,
                'content': utmTagsContent,
            }
        ]
