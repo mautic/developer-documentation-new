@@ -15,7 +15,7 @@ Legacy Builder
 
 .. warning::
 
-   Mautic plans to remove the Legacy Builder in a future release. Refer to the :xref:`Builder documentation` for more information.
+   Mautic no longer includes the Legacy Builder. Refer to the :xref:`Builder documentation` for more information.
 
 Slots
 *****
