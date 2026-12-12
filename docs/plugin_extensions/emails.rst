@@ -89,6 +89,26 @@ Basic token replacement
 
    For more complex replacements, use the event's ``$event->getContent()`` and ``$event->setContent()`` methods.
 
+Forwarded copies
+================
+
+Recipients can pass an Email on through the ``{forward_url}`` or ``{forward_text}`` token, which links to a copy of the Email that's the same for everyone. Only Emails that contain one of these tokens have a copy. When someone opens the copy, Mautic dispatches ``EmailDisplayEvent`` with no Contact, so ``$event->getLead()`` returns ``null``, and ``$event->isForwardedCopy()`` returns ``true``. Whoever opens the copy isn't the original recipient. Don't render anything that acts on or identifies a Contact, such as personal links or tracking URLs. Mautic's own subscribers already leave the unsubscribe, resubscribe, and Do Not Contact links out of the copy. They also leave out the Contact Owner tokens, the Integration object tokens, and the Contact's data.
+
+.. code-block:: PHP
+
+    <?php
+
+    public function onEmailGenerate(EmailSendEvent $event): void
+    {
+        if ($event->isForwardedCopy()) {
+            $event->addToken('{my_custom_token}', '');
+
+            return;
+        }
+
+        $event->addToken('{my_custom_token}', 'Hello <b>World!</b>');
+    }
+
 Email settings
 **************
 
