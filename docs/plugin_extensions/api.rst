@@ -430,18 +430,12 @@ Mautic 8 dispatches the ApiBundle events by their event class and removes the ``
      - ``PreSaveApiEntityEvent::class``
    * - ``ApiEvents::API_ON_ENTITY_POST_SAVE``
      - ``PostSaveApiEntityEvent::class``
-   * - ``ApiEvents::CLIENT_POST_SAVE``
-     - ``EntityPostSave::class``
-   * - ``ApiEvents::CLIENT_POST_DELETE``
-     - ``EntityPostDelete::class``
    * - ``ApiEvents::API_PRE_SERIALIZATION_CONTEXT``
      - ``PreSerializationContextEvent::class``
    * - ``ApiEvents::API_POST_SERIALIZATION_CONTEXT``
      - ``PostSerializationContextEvent::class``
    * - ``ApiEvents::API_PLATFORM_PERMISSION_CONTEXT``
      - ``ApiPlatformPermissionContextEvent::class``
-
-Mautic dispatches ``EntityPostSave`` and ``EntityPostDelete`` for every entity that uses the generic events, so return early when ``getEntity()`` doesn't return a ``Mautic\ApiBundle\Entity\oAuth2\Client``.
 
 Mautic 8 also removes ``ApiEvents::CLIENT_PRE_SAVE`` and ``ApiEvents::BUILD_ROUTE``. Mautic didn't dispatch any event under these constants, so remove any subscriptions to them.
 
