@@ -26,7 +26,7 @@ To let Plugins register their custom Point Actions, Mautic dispatches a ``Mautic
 
 .. note::
 
-   Mautic dispatches ``PointBuilderEvent`` by its class name. A subscriber keyed on ``PointEvents::POINT_ON_BUILD`` or the ``mautic.point_on_build`` string silently receives nothing. The constant still exists, but Mautic no longer dispatches the event under it. See :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`.
+   Mautic doesn't dispatch ``PointBuilderEvent`` under ``PointEvents::POINT_ON_BUILD`` or ``mautic.point_on_build``, so a subscriber keyed on either receives nothing.
 
 .. php:namespace:: Mautic\PointBundle\Event
 .. php:class:: PointBuilderEvent
@@ -126,6 +126,10 @@ Custom Point Action definition
       - REQUIRED
       - string
       - The language string for the option in the dropdown
+    * - ``group``
+      - REQUIRED
+      - string
+      - The language string for the group to list the action under in the dropdown
     * - ``formType``
       - OPTIONAL
       - string
@@ -138,7 +142,7 @@ Custom Point Action definition
       - OPTIONAL
       - array[]
       - Array of input masks to clean a values from ``formType``
-    * - ``formTypeTheme``
+    * - ``formTheme``
       - OPTIONAL
       - string
       - Theme to customize elements for ``formType``
@@ -164,7 +168,7 @@ To let Plugins register their custom Point Triggers, Mautic dispatches a ``Mauti
 
 .. note::
 
-   Mautic dispatches ``TriggerBuilderEvent`` by its class name. A subscriber keyed on ``PointEvents::TRIGGER_ON_BUILD`` or the ``mautic.trigger_on_build`` string silently receives nothing. The constant still exists, but Mautic no longer dispatches the event under it. When Mautic saves or deletes a Point Action or a Point Trigger, it dispatches the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\PointBundle\Entity\Point`` or ``Mautic\PointBundle\Entity\Trigger``.
+   Mautic doesn't dispatch ``TriggerBuilderEvent`` under ``PointEvents::TRIGGER_ON_BUILD`` or ``mautic.trigger_on_build``, so a subscriber keyed on either receives nothing. When Mautic saves or deletes a Point Action or a Point Trigger, it dispatches the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\PointBundle\Entity\Point`` or ``Mautic\PointBundle\Entity\Trigger``.
 
 .. php:class:: Mautic\PointBundle\Event\TriggerBuilderEvent
 
@@ -193,7 +197,7 @@ Registering a Custom Point Trigger
 
     namespace MauticPlugin\HelloWorldBundle\EventListener;
 
-    use Mautic\CoreBundle\Factory\MauticFactory;
+    use Mautic\LeadBundle\Entity\Lead;
     use Mautic\PointBundle\Event\TriggerBuilderEvent;
     use MauticPlugin\HelloWorldBundle\Form\Type\TriggerChoiceType;
     use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -219,9 +223,11 @@ Registering a Custom Point Trigger
             $event->addEvent('campaign.changecampaign', $changeLists);
         }
 
-        public static function updatePointsOnBuild($config, $lead, MauticFactory $factory): bool
+        public static function updatePointsOnBuild(array $config, Lead $lead): bool
         {
             // Add custom code to do some action.
+
+            return true;
         }
     }
 
@@ -243,6 +249,10 @@ Custom Point Trigger definition
       - REQUIRED
       - string
       - The language string for the option in the dropdown
+    * - ``group``
+      - REQUIRED
+      - string
+      - The language string for the group to list the Trigger under in the dropdown
     * - ``formType``
       - OPTIONAL
       - string
@@ -255,7 +265,7 @@ Custom Point Trigger definition
       - OPTIONAL
       - array[]
       - Array of input masks to clean a values from ``formType``
-    * - ``formTypeTheme``
+    * - ``formTheme``
       - OPTIONAL
       - string
       - Theme to customize elements for ``formType``
@@ -264,6 +274,10 @@ Custom Point Trigger definition
       - string
       - View template used to render the ``formType``
     * - ``callback``
-      - OPTIONAL
+      - REQUIRED unless you set ``eventName``
       - mixed
-      - Static callback function used to execute the custom action.
+      - Static callback function used to execute the custom action. Provide this or an ``eventName`` key. Mautic matches the callback's parameters by name and passes ``$event`` as the Trigger Event array, ``$lead`` as the Contact, and ``$config`` as the Trigger Event's properties. Any other parameter receives ``null``, so don't type-hint a parameter such as ``MauticFactory`` that isn't one of these. The callback returns ``true`` when the action succeeded.
+    * - ``eventName``
+      - REQUIRED unless you set ``callback``
+      - string
+      - Name of the event Mautic dispatches with a ``Mautic\PointBundle\Event\TriggerExecutedEvent`` to run the custom action. The listener must call ``setSucceded()`` or ``setFailed()`` on the event. If it calls neither, ``getResult()`` returns ``null``, Mautic treats the execution as failed, and it doesn't record the Trigger Event for the Contact.

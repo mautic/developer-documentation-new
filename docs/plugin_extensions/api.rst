@@ -13,7 +13,7 @@ API
 
 .. vale on
 
-To add custom API endpoints, define the routes under the API firewall in the :doc:`Plugin's config file</plugins/config>`.
+To add custom API endpoints, define the routes under the API firewall in the :ref:`Plugin's config file <Plugin config file>`.
 This places the route behind ``/api`` which is only accessible to authorized Users.
 
 .. code-block:: php
@@ -26,26 +26,6 @@ This places the route behind ``/api`` which is only accessible to authorized Use
     return [
         // ...
 
-        'services' => [
-
-            // ...
-
-            'controllers' => [
-                'plugin.hello_world.controller.api' => [
-                    'class' => \MauticPlugin\HelloWorldBundle\Controller\ApiController::class,
-                    'arguments' => [
-                        \Mautic\CoreBundle\Security\Permissions\CorePermissions::class,
-                        'plugin.hello_world.model.worlds'
-                    ],
-                    'methodCalls' => [
-                        'setContainer' => [
-                            '@service_container',
-                        ],
-                    ],
-                ],
-            ],
-        ],
-
         'routes'   => [
 
             // ...
@@ -53,7 +33,7 @@ This places the route behind ``/api`` which is only accessible to authorized Use
             'api' => [
                 'plugin_helloworld_api' => [
                     'path'       => '/hello/worlds',
-                    'controller' => 'HelloWorldBundle:Api:worlds',
+                    'controller' => \MauticPlugin\HelloWorldBundle\Controller\ApiController::class.'::getWorldsAction',
                     'method'     => 'GET'
                 ]
             ]
@@ -62,7 +42,36 @@ This places the route behind ``/api`` which is only accessible to authorized Use
         // ...
     ];
 
-The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiController`` to leverage the helper methods provided.
+Register the controller as a Symfony service in the Plugin's ``Config/services.php``:
+
+.. code-block:: php
+
+    <?php
+    // plugins/HelloWorldBundle/Config/services.php
+
+    declare(strict_types=1);
+
+    use Mautic\CoreBundle\DependencyInjection\MauticCoreExtension;
+    use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+    return function (ContainerConfigurator $configurator): void {
+        $services = $configurator->services()
+            ->defaults()
+            ->autowire()
+            ->autoconfigure()
+            ->public();
+
+        $services->load('MauticPlugin\\HelloWorldBundle\\', '../')
+            ->exclude('../{'.implode(',', MauticCoreExtension::DEFAULT_EXCLUDES).'}');
+    };
+
+This autowires ``ApiController`` along with every other class under the Plugin's namespace. A controller whose constructor only needs other services, such as ``WorldsModel``, needs no further service definition.
+
+.. note::
+
+   When a Plugin has a ``Config/services.php`` file, Mautic doesn't apply its default service loading to that Plugin. Mautic loads the file only if the Plugin has a Dependency Injection Extension class that loads it. Without that class, Mautic doesn't register the controller. See :ref:`Plugins/Autowiring:Autowiring` for how to create the Extension.
+
+The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiController`` to leverage the helper methods provided. Helpers such as ``accessDenied()`` use services that the parent constructor sets up. The controller's constructor therefore accepts the parent's dependencies and passes them to ``parent::__construct()``.
 
 .. code-block:: php
 
@@ -73,29 +82,51 @@ The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiControll
 
     namespace MauticPlugin\HelloWorldBundle\Controller;
 
+    use Doctrine\Persistence\ManagerRegistry;
     use Mautic\ApiBundle\Controller\CommonApiController;
+    use Mautic\ApiBundle\Helper\EntityResultHelper;
+    use Mautic\CoreBundle\Factory\ModelFactory;
+    use Mautic\CoreBundle\Helper\AppVersion;
+    use Mautic\CoreBundle\Helper\CoreParametersHelper;
     use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+    use Mautic\CoreBundle\Translation\Translator;
     use MauticPlugin\HelloWorldBundle\Model\WorldsModel;
+    use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+    use Symfony\Component\Form\FormFactoryInterface;
     use Symfony\Component\HttpFoundation\Request;
+    use Symfony\Component\HttpFoundation\RequestStack;
     use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\Routing\RouterInterface;
 
     class ApiController extends CommonApiController
     {
-        private CorePermissions $corePermissions;
-        private WorldsModel     $worldsModel;
+        private WorldsModel $worldsModel;
 
-        public function __construct(CorePermissions $corePermissions, WorldsModel $worldsModel)
-        {
-            $this->corePermissions = $corePermissions;
-            $this->worldsModel     = $worldsModel;
+        public function __construct(
+            CorePermissions $security,
+            Translator $translator,
+            EntityResultHelper $entityResultHelper,
+            RouterInterface $router,
+            FormFactoryInterface $formFactory,
+            AppVersion $appVersion,
+            RequestStack $requestStack,
+            ManagerRegistry $doctrine,
+            ModelFactory $modelFactory,
+            EventDispatcherInterface $dispatcher,
+            CoreParametersHelper $coreParametersHelper,
+            WorldsModel $worldsModel,
+        ) {
+            $this->worldsModel = $worldsModel;
+
+            parent::__construct($security, $translator, $entityResultHelper, $router, $formFactory, $appVersion, $requestStack, $doctrine, $modelFactory, $dispatcher, $coreParametersHelper);
         }
-        
+
         /**
         * Get a list of worlds
         */
         public function getWorldsAction(Request $request): Response
         {
-            if (!$this->corePermissions->isGranted('plugin:helloWorld:worlds:view')) {
+            if (!$this->security->isGranted('plugin:helloWorld:worlds:view')) {
                 return $this->accessDenied();
             }
 
@@ -103,7 +134,7 @@ The API controller should extend ``Mautic\ApiBundle\Controller\CommonApiControll
             $limit   = $request->query->get('limit', null);
             $start   = $request->query->get('start', null);
 
-            $worlds  = $this->model->getWorlds($filter, $limit, $start);
+            $worlds  = $this->worldsModel->getWorlds($filter, $limit, $start);
             $worlds  = $this->view($worlds, 200);
 
             return $this->handleView($worlds);
@@ -222,9 +253,7 @@ The event is additive and non-breaking, so existing permission checks keep worki
    * - ``ApiPlatformPermissionContextEvent``
      - Mautic dispatches this event by its class before API Platform evaluates authorization.
 
-.. note::
-
-   Key ``getSubscribedEvents()`` on ``ApiPlatformPermissionContextEvent::class``. Mautic 8 removed the ``ApiEvents::API_PLATFORM_PERMISSION_CONTEXT`` constant, so a subscriber that still references it raises an undefined-constant error. A subscriber keyed on the raw string ``mautic.api_platform_permission_context`` silently receives nothing. For details, see :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`.
+Key ``getSubscribedEvents()`` on ``ApiPlatformPermissionContextEvent::class``.
 
 The event receives a ``Mautic\ApiBundle\Event\ApiPlatformPermissionContextEvent`` instance with the following methods:
 
@@ -417,37 +446,3 @@ When a User saves or deletes an API client, such as an OAuth2 client, ``ClientMo
 * ``Mautic\ApiBundle\Event\ClientPostDeleteEvent`` - after Mautic deletes the API client.
 
 Both classes extend the abstract ``Mautic\ApiBundle\Event\ClientEvent``. Call ``getClient()`` to read the API client and ``getApiMode()`` to read its API mode.
-
-.. _mautic 8 api event constants removed:
-
-Upgrade API event subscribers to Mautic 8
-*****************************************
-
-Mautic 8 dispatches the ApiBundle events by their event class and removes the ``Mautic\ApiBundle\ApiEvents`` class. A subscriber that still references an ``ApiEvents`` constant raises a ``Class "Mautic\ApiBundle\ApiEvents" not found`` error. Key ``getSubscribedEvents()`` on the replacement event class instead:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 50 50
-
-   * - Removed constant
-     - Replacement event class
-   * - ``ApiEvents::API_ON_ENTITY_PRE_SAVE``
-     - ``PreSaveApiEntityEvent::class``
-   * - ``ApiEvents::API_ON_ENTITY_POST_SAVE``
-     - ``PostSaveApiEntityEvent::class``
-   * - ``ApiEvents::CLIENT_POST_SAVE``
-     - ``ClientPostSaveEvent::class``
-   * - ``ApiEvents::CLIENT_POST_DELETE``
-     - ``ClientPostDeleteEvent::class``
-   * - ``ApiEvents::API_PRE_SERIALIZATION_CONTEXT``
-     - ``PreSerializationContextEvent::class``
-   * - ``ApiEvents::API_POST_SERIALIZATION_CONTEXT``
-     - ``PostSerializationContextEvent::class``
-   * - ``ApiEvents::API_PLATFORM_PERMISSION_CONTEXT``
-     - ``ApiPlatformPermissionContextEvent::class``
-
-Mautic 8 also removes ``ApiEvents::CLIENT_PRE_SAVE`` and ``ApiEvents::BUILD_ROUTE``. Mautic didn't dispatch any event under these constants, so remove any subscriptions to them.
-
-Mautic previously dispatched one event object under each pair of names. ``ApiEntityEvent``, ``ClientEvent``, and ``ApiSerializationContextEvent`` are now abstract base classes, so listener type hints on them keep working. Code that creates one of them with ``new`` must create the matching ``PreSave*``, ``PostSave*``, ``ClientPost*``, or ``*SerializationContextEvent`` subclass instead.
-
-For the general rule, see :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`.
