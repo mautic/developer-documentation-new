@@ -698,6 +698,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
 * ``Mautic\LeadBundle\Entity\LeadField``
+* ``Mautic\LeadBundle\Entity\LeadList``
 * ``Mautic\LeadBundle\Entity\LeadNote``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
@@ -874,7 +875,9 @@ LeadBundle events dispatched by event class
 
 Since Mautic 8, Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Custom Fields, Tag merges, import batches, and Contact exports by their event class instead of a ``LeadEvents`` string constant. Key ``getSubscribedEvents()`` on ``EventClass::class``. All the event classes below live in the ``Mautic\LeadBundle\Event`` namespace.
 
-To react when Mautic saves or deletes a Contact, a Custom Field, a Contact note, an import, a Tag, or a device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events in the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your Plugin handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+To react when Mautic saves or deletes a Contact, a Custom Field, a Segment, a Contact note, an import, a Tag, or a device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events in the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your Plugin handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadList``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+
+Segments also have two dedicated events, ``ListPreUnpublishEvent`` and ``ListDeleteEvent``, which extend ``LeadListEvent``. Read the Segment from them with ``getList()``. Mautic dispatches ``ListPreUnpublishEvent`` before it turns off an active Segment. When a User deletes a Segment, Mautic dispatches ``EntityPreDelete``, marks the Segment as deleted, and then dispatches ``ListDeleteEvent``. Mautic dispatches ``EntityPostDelete`` for the Segment only when it removes the Segment from the database. That happens right after ``ListDeleteEvent``, or later when the ``mautic:segment:delete`` command runs if the ``delete_segment_in_background`` setting is on.
 
 ``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
 
@@ -923,18 +926,10 @@ Mautic 8 removes these ``LeadEvents`` constants. Code that still references one 
      - ``LeadPostBatchSaveEvent``
    * - ``CURRENT_LEAD_CHANGED``
      - ``LeadChangeEvent``
-   * - ``LIST_PRE_SAVE``
-     - ``ListPreSaveEvent``
-   * - ``LIST_POST_SAVE``
-     - ``ListPostSaveEvent``
    * - ``LIST_PRE_UNPUBLISH``
      - ``ListPreUnpublishEvent``
-   * - ``LIST_PRE_DELETE``
-     - ``ListPreDeleteEvent``
    * - ``ON_LIST_DELETE``
      - ``ListDeleteEvent``
-   * - ``LIST_POST_DELETE``
-     - ``ListPostDeleteEvent``
    * - ``IMPORT_BATCH_PROCESSED``
      - ``ImportBatchProcessedEvent``
    * - ``TAG_PRE_MERGE``
