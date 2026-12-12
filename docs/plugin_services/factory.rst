@@ -1,14 +1,28 @@
 Factory
 #######
 
-.. vale off
+.. warning::
 
-.. note::
+   ``Mautic\Factory\MauticFactory`` doesn't exist in Mautic 7. Mautic deprecated it in Mautic 2.0 and removed it in Mautic 3.0. Use dependency injection instead.
 
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
+Earlier Mautic versions exposed a single ``MauticFactory`` service - available as ``$this->factory`` in controllers and models - that aggregated many dependencies. Mautic 7 autowires services, so you inject the specific services you need directly through the constructor:
 
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
+.. code-block:: php
 
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+    <?php
 
-.. vale on
+    use Doctrine\ORM\EntityManagerInterface;
+    use Mautic\CoreBundle\Helper\CoreParametersHelper;
+    use Mautic\CoreBundle\Helper\UserHelper;
+
+    final class ExampleService
+    {
+        public function __construct(
+            private EntityManagerInterface $entityManager,
+            private CoreParametersHelper $coreParametersHelper,
+            private UserHelper $userHelper,
+        ) {
+        }
+    }
+
+To resolve a model whose type isn't known until runtime, inject :doc:`Model factory</plugin_services/model_factory>` instead of the removed factory.
