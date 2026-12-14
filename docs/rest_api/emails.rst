@@ -277,7 +277,9 @@ Email properties
      - Do Not Contact send status - set to ``true`` to send the Email to Contacts with **Unsubscribed** or **Manual** status, while still respecting **Bounced** status. Defaults to ``false``.
    * - ``trackingEnabled``
      - boolean
-     - Whether Mautic tracks opens and clicks for the Email. When ``false``, the Email has no tracking pixel, its links aren't converted to trackable links, and Mautic records no opens or clicks for it, including for copies sent earlier. Its translations and A/B test variants are also sent without tracking, whatever their own value. When ``true``, the global tracking settings apply. Defaults to ``true``.
+     - The Email's own setting for tracking opens and clicks. When ``false``, the Email has no tracking pixel, its links aren't converted to trackable links, and Mautic records no opens or clicks for it, including for copies sent earlier. Its translations and A/B test variants are also sent without tracking, whatever their own value. When ``true``, the global tracking settings apply. Defaults to ``true``.
+
+       **Inherited setting:** The response doesn't reflect a parent Email's setting. A translation or A/B test variant returns ``true`` when its own setting is ``true``, even if Mautic sends it without tracking because a parent Email has ``trackingEnabled`` set to ``false``. To find out whether Mautic tracks an Email, also check ``trackingEnabled`` on each Email in its ``translationParent`` and ``variantParent`` chain.
 
 .. vale on
 
