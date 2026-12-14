@@ -1,14 +1,14 @@
 Toggle template
 ###############
 
-The ``toggle.html.twig`` template renders a toggle switch for a choice between two values, such as on or off. Mautic uses it for yes or no settings such as **Active** and **Allow contacts to restart the campaign**. Use it when your template needs the same switch, so it looks and behaves like the toggles elsewhere in Mautic.
+The ``toggle.html.twig`` template renders a toggle switch for a choice between two values, such as on or off. Mautic uses it for yes or no settings such as **Active** and **API enabled?**. Use it when your template needs the same switch, so it looks and behaves like the toggles elsewhere in Mautic.
 
 The switch shows the text for its current value next to it, such as 'No' or 'Yes'. Users change the value by clicking the switch, dragging its knob to the other side, or focusing it with Tab and pressing Space or Enter. The switch has ``role="switch"`` and an ``aria-checked`` attribute that follows its value, so screen readers announce it as a switch that's on or off. Two hidden radio buttons hold the value, so the browser submits it like any other field.
 
-Toggles in Symfony forms
-************************
+Adding a toggle field
+*********************
 
-To add a toggle to a Symfony form in your Plugin, add a field with the ``Mautic\CoreBundle\Form\Type\YesNoButtonGroupType`` type.
+To add a toggle field to your Plugin, give the field the ``Mautic\CoreBundle\Form\Type\YesNoButtonGroupType`` type.
 
 .. code-block:: php
 
@@ -35,7 +35,7 @@ To add a toggle to a Symfony form in your Plugin, add a field with the ``Mautic\
 
 When you render the field with ``form_row()``, Mautic's layout template for Symfony fields, ``mautic_form_layout.html.twig``, shows the field's label and includes the toggle template for you. The switch uses the field's label as its accessible name, so screen readers announce the label with the switch.
 
-When the field has no value, such as a new entity whose property is ``null``, the layout leaves the toggle unset. The layout then selects neither radio button, so the browser submits no value for the field. The switch shows no text next to it, so an unset toggle doesn't read as 'No'. The first time the User switches the toggle, it turns on and selects ``yes_value``. To show the switch as on or off from the start, give the field a value, for example with the ``data`` option as in the preceding example.
+When the field has no value, such as a new entity whose property is ``null``, the layout leaves the toggle unset. The layout then selects neither radio button, so the browser submits no value for the field. The switch shows no text next to it, so an unset toggle doesn't read as 'No'. The first time the User switches the toggle, it turns on and selects ``yes_value``. To show the switch as on or off from the start, give the field a value. The preceding example does this with the ``data`` option.
 
 ``YesNoButtonGroupType`` sets these options, which you can override:
 
@@ -49,12 +49,12 @@ The layout passes the field's ``attr`` options to both radio buttons. Use these 
 * Set ``'readonly' => 'readonly'`` to show the value without letting Users change it. The browser still submits the value.
 * Set ``'disabled' => 'disabled'`` to show the switch as unavailable. Pressing Tab skips the switch, and the browser doesn't submit the value.
 
-When the field's ``id`` contains ``Publish``, such as a field named ``isPublished``, the text next to the switch also shows the publishing schedule. The text follows the ``publishUp`` and ``publishDown`` fields of the same form, for example to say that the item is active until its scheduled end.
+When the field's ``id`` contains ``Publish``, such as a field named ``isPublished``, the text next to the switch also shows the publishing schedule. The text follows the ``publishUp`` and ``publishDown`` fields alongside it, for example to say that the item is active until its scheduled end.
 
 Including the template
 **********************
 
-To render a toggle outside a Symfony form, include ``@MauticCore/Components/toggle.html.twig`` with the ``only`` keyword. Give each toggle on the page its own ``id``, because the template builds the ``id`` values of the radio buttons from it.
+To render a toggle without ``YesNoButtonGroupType``, include ``@MauticCore/Components/toggle.html.twig`` with the ``only`` keyword. Give each toggle its own ``id``, because the template builds the ``id`` values of the radio buttons from it.
 
 .. code-block:: twig
 
@@ -72,7 +72,7 @@ The template passes ``label``, ``ariaLabel``, ``labelOn``, and ``labelOff`` thro
 Give every toggle an accessible name with one of these options. When you set more than one, the template uses the first in this order:
 
 #. ``label`` shows the text before the switch and uses it as the name. Set ``hideLabel`` to ``true`` to hide the text on screen while screen readers still announce it.
-#. ``labelledby`` takes the ``id`` of an element on the page, such as a heading or a ``<label>``, and uses that element's text as the name.
+#. ``labelledby`` takes the ``id`` of another element in the HTML, such as a heading or a ``<label>``, and uses that element's text as the name.
 #. ``ariaLabel`` sets the name without showing any text.
 
 Template options
