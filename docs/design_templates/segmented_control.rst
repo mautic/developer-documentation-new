@@ -127,10 +127,14 @@ You must set ``options``. All other options are optional.
       - number
       - None
       - The time in seconds that the indicator takes to slide to the selected option. When you don't set it, the indicator takes 0.35 seconds.
+    * - ``readonly``
+      - boolean
+      - ``false``
+      - Set to ``true`` to show the value without letting Users change it. The template disables every radio button and adds a hidden input, so the browser still submits the selected option's value under ``name``. If ``attr`` sets ``disabled``, the template doesn't add the hidden input.
     * - ``attr``
       - array
       - Empty array
-      - Extra HTML attributes for every radio button, keyed by attribute name. The template leaves out attributes whose value is ``false``.
+      - Extra HTML attributes for every radio button, keyed by attribute name. The template leaves out attributes whose value is ``false`` and the ``readonly`` attribute. To make the control read-only, use the ``readonly`` option instead.
     * - ``className``
       - string
       - None
@@ -173,7 +177,7 @@ Each entry in ``options`` accepts these keys. You must set ``value`` and ``label
       - Parameters for the translation of the option's ``label``.
     * - ``attr``
       - array
-      - Extra HTML attributes for the option's radio button, keyed by attribute name. A ``class`` key adds CSS classes to the radio button. The template leaves out attributes whose value is ``false``.
+      - Extra HTML attributes for the option's radio button, keyed by attribute name. A ``class`` key adds CSS classes to the radio button. The template leaves out attributes whose value is ``false`` and the ``readonly`` attribute.
 
 Initializing the control with JavaScript
 ****************************************
