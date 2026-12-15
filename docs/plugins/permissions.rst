@@ -278,7 +278,7 @@ Manipulating permissions before saving
 
    <?php
 
-   public function analyzePermissions(array &$permissions, $allPermissions, bool $isSecondRound = false): bool
+   public function analyzePermissions(array &$permissions, array $allPermissions, bool $isSecondRound = false): bool
    {
        foreach ($permissions as $level => &$perms) {
            foreach ($perms as $perm) {
