@@ -142,6 +142,20 @@ Each entry in ``tabs`` accepts these keys. All of them are optional, but each ta
       - ``false``
       - Set to ``true`` to show the tab as unavailable. Users can't select it. See :doc:`/design/availability`.
 
+Adding your own tabs and panels
+===============================
+
+The template has two blocks that render after the tabs it builds from ``tabs``. ``tabs_nav_extra`` renders at the end of the tab list, and ``tabs_pane_extra`` renders at the end of the ``<div class="tab-content">``. To fill them, use Twig's ``embed`` tag instead of ``include()`` and override the blocks.
+
+.. code-block:: twig
+
+   {% embed '@MauticCore/Components/tabs.html.twig' with {variant: 'contained', tabs: worldTabs} %}
+       {% block tabs_nav_extra %}{{ include('@HelloWorld/World/extra_tab.html.twig') }}{% endblock %}
+       {% block tabs_pane_extra %}{{ include('@HelloWorld/World/extra_panel.html.twig') }}{% endblock %}
+   {% endembed %}
+
+Write the markup for these tabs and panels yourself, as shown in :ref:`Adding tabs to the Contact detail view <tabs contact detail view>`.
+
 Working with tabs in JavaScript
 *******************************
 
@@ -160,13 +174,15 @@ To run code when a User opens a tab, listen for Bootstrap's ``shown.bs.tab`` eve
        // Load the panel's content, for example with an AJAX request.
    });
 
+.. _tabs contact detail view:
+
 Adding tabs to the Contact detail view
 **************************************
 
-The Contact detail view, ``@MauticLead/Lead/lead.html.twig``, renders its own tabs with this template. A Plugin can add tabs to it through the ``tabs`` and ``tabs.content`` contexts of the ``customContent`` Twig function, which dispatches the ``\Mautic\CoreBundle\CoreEvents::VIEW_INJECT_CUSTOM_CONTENT`` event. For how to subscribe to the event and confirm the context, see :ref:`Injecting custom content <plugin_extensions/ui:Injecting custom content>`.
+The Contact detail view, ``@MauticLead/Lead/lead.html.twig``, renders its tabs with this template. It fills the template's ``tabs_nav_extra`` block with the ``tabs`` context of the ``customContent`` Twig function, and the ``tabs_pane_extra`` block with the ``tabs.content`` context. The ``customContent`` function dispatches ``Mautic\CoreBundle\Event\CustomContentEvent``. For how to subscribe to the event and confirm the context, see :ref:`Injecting custom content <plugin_extensions/ui:Injecting custom content>`.
 
-* Content added to the ``tabs`` context renders inside a separate ``<ul class="nav nav-tabs nav-tabs--contained">`` below the core tabs. Add each tab as an ``<li class="nav-item">`` that contains a ``<button>`` with ``data-bs-toggle="tab"`` and ``data-bs-target``.
-* Content added to the ``tabs.content`` context renders inside a separate ``<div class="tab-content">``. Add each panel as a ``<div class="tab-pane">`` with the ``id`` the tab targets.
+* Content added to the ``tabs`` context renders at the end of the core tab list, after the core tabs. Add each tab as an ``<li class="nav-item">`` that contains a ``<button>`` with ``data-bs-toggle="tab"`` and ``data-bs-target``.
+* Content added to the ``tabs.content`` context renders at the end of the core ``<div class="tab-content">``, after the core panels. Add each panel as a ``<div class="tab-pane">`` with the ``id`` the tab targets. The Contact detail view uses the ``contained`` variant, so add the ``layer-two`` class to match the core panels.
 
 .. code-block:: twig
 
@@ -178,8 +194,8 @@ The Contact detail view, ``@MauticLead/Lead/lead.html.twig``, renders its own ta
    </li>
 
    {# @HelloWorld/Contact/tab_content.html.twig, added to the 'tabs.content' context #}
-   <div class="tab-pane fade pa-md" id="helloworld-container" role="tabpanel" aria-labelledby="helloworld-container-tab">
+   <div class="tab-pane fade pa-md layer-two" id="helloworld-container" role="tabpanel" aria-labelledby="helloworld-container-tab">
        {# The tab's content #}
    </div>
 
-Because Plugin tabs sit in their own tab list, they don't switch together with the core tabs.
+Because Plugin tabs share the core tab list, they switch together with the core tabs: opening a Plugin tab closes the open core tab.
