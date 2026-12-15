@@ -53,6 +53,8 @@ The Component then shows the result on the button:
 * When the function returns anything other than ``false``, the button shows its confirmed label and a checkmark.
 * When the function returns ``false`` or throws an error, the button shows 'Something went wrong' instead of the confirmed label.
 
+The Component doesn't catch an error the function throws. The button shows its error state, and then the error still propagates. Catch errors inside the function when you need to handle them.
+
 The Component reads the return value as soon as the function returns, so return ``false`` before any asynchronous work. A function that returns a Promise, such as an ``async`` function, counts as a success even if the Promise rejects later.
 
 The Component also dispatches a bubbling event on its wrapper element, which has the ``data-component="hold-to-confirm"`` attribute:
@@ -69,7 +71,7 @@ Listen for these events when other code needs to react to the result. The ``id``
            Mautic.helloWorldRefreshStats();
        });
 
-Mautic sets up every hold-to-confirm button when it loads, including buttons that AJAX content adds later.
+Mautic sets up hold-to-confirm buttons when it first loads and each time ``Mautic.onPageLoad()`` runs. Mautic calls ``Mautic.onPageLoad()`` after it loads content with AJAX, such as when the User opens another screen or a modal. It doesn't set up a button that other code inserts into the DOM. When your code inserts a button itself, call ``Mautic.onPageLoad()`` with a selector for the container that holds the new content.
 
 Template options
 ================
