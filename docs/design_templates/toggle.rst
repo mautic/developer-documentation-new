@@ -152,10 +152,12 @@ All options are optional.
 Reacting to changes with JavaScript
 ***********************************
 
-The switch works without any JavaScript setup, including in content that your Plugin loads with AJAX. When the User switches the toggle, Mautic updates the radio buttons and the switch, then triggers a jQuery ``change`` event on the radio button for ``valueOn``. Listen for it with ``mQuery`` and read that radio button's ``checked`` property to get the new state.
+The switch works without any JavaScript setup, including in content that your Plugin loads with AJAX. When the User switches the toggle, Mautic selects the new radio button, then triggers a jQuery ``change`` event on the radio button for ``valueOn``. Mautic updates the switch's knob, text, and ``aria-checked`` attribute only after your handlers run, so read the new state from that radio button's ``checked`` property, not from the switch. Listen for the event with ``mQuery``.
 
 .. code-block:: javascript
 
    mQuery('#helloworld_notifications_1').on('change', function () {
        Mautic.helloWorldSetNotifications(this.checked);
    });
+
+To find out whether a toggle is unset, look at its radio buttons, not the switch. An unset toggle has neither radio button selected, but its switch still has ``aria-checked="false"``, the same as a toggle that's off.
