@@ -38,7 +38,7 @@ Include ``@MauticCore/Components/lead-space.html.twig`` and pass a ``variant`` a
        ]
    }) }}
 
-The template passes ``heading``, ``description``, and ``media.alt`` through the ``trans`` filter, so pass translation keys rather than translated text. The template wraps the banner in its own ``row`` and ``col-xs-12`` elements, so it spans the full width of its container.
+The template passes ``heading``, ``description``, and ``media.alt`` through the ``trans`` filter, so pass translation keys rather than translated text. To show a heading that isn't a translation key, such as a name from your own data, set ``translateHeading`` to ``false``. The template wraps the banner in its own ``row`` and ``col-xs-12`` elements, so it spans the full width of its container.
 
 Template options
 ================
@@ -60,7 +60,11 @@ You must set ``variant`` and ``heading``. All other options are optional.
     * - ``heading``
       - string
       - None
-      - The translation key for the heading.
+      - The translation key for the heading, or the heading text when ``translateHeading`` is ``false``.
+    * - ``translateHeading``
+      - boolean
+      - ``true``
+      - Set to ``false`` to show ``heading`` unchanged instead of passing it through the ``trans`` filter. Twig still escapes the text. This option doesn't affect ``description`` or ``media.alt``.
     * - ``headingTag``
       - string
       - ``h2``
@@ -76,7 +80,7 @@ You must set ``variant`` and ``heading``. All other options are optional.
     * - ``media``
       - object
       - None
-      - The background image. Set ``src`` to the image path, which the template passes to Twig's ``asset()`` function. Set ``alt`` to a translation key for the image's alternative text. Leave ``alt`` out when the image is decorative, and the template renders an empty ``alt`` attribute.
+      - The background image. Set ``src`` to the image path, which the template passes to Twig's ``asset()`` function. Set ``alt`` to a translation key for the image's alternative text. Leave ``alt`` out when the image is decorative, and the template renders an empty ``alt`` attribute. Set ``referrerPolicy`` to ``no-referrer`` to stop the browser from sending a ``Referer`` header when it loads the image, for example from a third-party host. The template ignores any other ``referrerPolicy`` value.
     * - ``gradientStyleScheme``
       - string
       - None
@@ -84,7 +88,7 @@ You must set ``variant`` and ``heading``. All other options are optional.
     * - ``gradientStyleSchemeColor``
       - string
       - None
-      - The banner's background color and the color of the gradient, as a hex color such as ``#812407`` or ``#fff``. When you don't set it, or the value isn't a valid hex color, the banner uses the Theme's layer color. When you set it, the heading, the description, and the tertiary buttons use black or white text, whichever contrasts more with this color.
+      - The banner's background color and the color of the gradient, as a three-digit or six-digit hex color that starts with ``#``, such as ``#812407`` or ``#fff``. Unlike the ``contrast_color()`` function, this option doesn't accept a value without the ``#``. When you don't set it, or the value isn't a valid hex color, such as ``812407``, the banner uses the Theme's layer color. When you set it, the heading, the description, and the tertiary buttons use black or white text, whichever contrasts more with this color.
     * - ``tags``
       - array
       - None
