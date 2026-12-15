@@ -1287,7 +1287,7 @@ Email send, open, and click statistics.
      - ID of the Email copy
    * - ``date_handover``
      - datetime
-     - Date and time when the mail transport accepted the Email for sending - this doesn't confirm delivery to the inbox. Stays ``null`` if the transport doesn't accept the Email.
+     - Date and time when the mail transport accepted the Email for sending - this doesn't confirm delivery to the inbox. Stays ``null`` if the transport doesn't accept the Email. ``GET /stats/email_stats`` doesn't return this column in its rows.
    * - ``date_read``
      - datetime
      - Date and time when the Contact first read the Email
