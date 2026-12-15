@@ -396,8 +396,6 @@ The permission hierarchy from most restrictive to least restrictive is:
 #. ``samerole`` - Access content created by Users with the same Role
 #. ``other`` - Access content created by any User
 
-When verifying access, Mautic evaluates permissions in this order. If a User has ``viewother``, they can view all content regardless of Same Role settings.
-
 .. vale off
 
 Verifying entity access with Roles
