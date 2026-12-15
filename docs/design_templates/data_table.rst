@@ -34,15 +34,15 @@ Sorting rows
 
 A column can sort in two ways:
 
-* Set ``sortable`` to ``true`` to sort the rendered rows in the browser. Selecting the header cycles through ascending, descending, and the original order. The sort compares numbers as numbers.
+* Set ``sortable`` to ``true`` to sort the rendered rows in the browser. Selecting the header cycles through ascending, descending, and the original order. The sort compares the cells' text in the browser's language and ignores differences in case and accents. It compares each run of digits by its value, so ``9`` sorts before ``10``, but it doesn't read minus signs or decimal and thousands separators. For example, ``1,200`` sorts before ``950``. Give such cells a ``sortValue`` that sorts correctly as text.
 * Set ``sortHref`` to a URL that returns the list sorted on the server, as Mautic's list views do. Mautic loads the response into the element that the ``target`` option names, ``.page-list`` by default. Set ``sort`` to ``asc`` or ``desc`` on the column that the server sorted the list by, so the header shows the current direction.
 
 Selecting rows and running batch actions
 ========================================
 
-Set ``selection`` to ``multi`` to add a checkbox to each row and a checkbox in the header that selects every visible row. Set it to ``single`` to add a radio button to each row instead.
+Set ``selection`` to ``multi`` to add a checkbox to each row and a checkbox in the header that selects every visible row, except rows with ``isDisabled`` set to ``true``. Set it to ``single`` to add a radio button to each row instead.
 
-With ``multi`` selection, pass ``batchActions`` to show buttons for the selected rows. While the reader has at least one row selected, the buttons replace the toolbar at the top of the table, next to the number of selected rows and a **Cancel** button that clears the selection. Each selection input's ``value`` is the row's ``id``, so your batch action's JavaScript can read the selected rows from the checked inputs.
+With ``multi`` selection, pass ``batchActions`` to show buttons for the selected rows. While the reader has at least one row selected, the buttons replace the toolbar at the top of the table, next to the number of selected rows and a **Cancel** button that clears the selection. Each selection input's ``value`` is the row's ``id``, so your batch action's JavaScript can read the selected rows from the checked inputs. The template replaces spaces, ``[``, and ``.`` in the ``id`` with ``-`` and removes ``]``, so a row with the ``id`` ``a.b`` submits ``a-b``.
 
 .. code-block:: twig
 
@@ -246,7 +246,7 @@ Each entry in ``rows`` accepts these keys. All of them are optional.
     * - ``id``
       - string or number
       - The row's zero-based position in ``rows``
-      - The row's identifier. It's the ``value`` of the row's selection input.
+      - The row's identifier. It's the ``value`` of the row's selection input, with spaces, ``[``, and ``.`` replaced by ``-`` and ``]`` removed.
     * - ``cells``
       - map
       - Empty map
