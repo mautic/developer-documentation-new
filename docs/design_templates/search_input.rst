@@ -46,7 +46,10 @@ Without ``only``, Twig also passes every variable of the including template to t
 
 The template passes ``placeholder``, ``labelText``, and ``closeButtonLabelText`` through Twig's ``trans`` filter, so you can pass translation keys or plain strings.
 
-The Component doesn't send search requests. When the User clicks the clear button, Mautic's JavaScript empties the field and dispatches ``input`` and ``change`` events on it. Then it moves focus back to the field. Listen for those events in your JavaScript to update the results when the value changes.
+When the User clicks the clear button, Mautic's JavaScript empties the field and moves focus back to it. What else happens depends on whether the field uses live search, as the list toolbar's search box does:
+
+* Standalone field - Mautic doesn't send a search request. It dispatches ``input`` and ``change`` events on the field. Listen for those events in your JavaScript to update the results when the value changes.
+* Live search field - a field with ``data-toggle="livesearch"`` in ``attributes``. Mautic calls ``Mautic.filterList()`` to reload the list without the search term, then dispatches only an ``input`` event on the field.
 
 Template options
 ================
