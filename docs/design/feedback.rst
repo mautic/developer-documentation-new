@@ -64,12 +64,12 @@ To use this template in your code, you can include it as follows:
 .. code-block:: twig
 
     {{ include('@MauticCore/Helper/no_information.html.twig', {
-        'tip': 'Mautic.segment.no.results',
-        'link': 'Mautic.segment.add.new',
+        'tip': 'mautic.core.noresults',
+        'link': 'mautic.lead.list.header.new',
         'href': path('mautic_segment_action', {'objectAction': 'new'})
     }) }}
 
-In this example, the template displays a message indicating that no Segments are available, with a link to create a new Segment.
+In this example, the template displays Mautic's generic no-results message from ``mautic.core.noresults``, with a **New Segment** link from ``mautic.lead.list.header.new`` that opens the screen for creating a Segment.
 
 Why provide a uniform message in the absence of results?
 --------------------------------------------------------
