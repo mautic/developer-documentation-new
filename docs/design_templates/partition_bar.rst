@@ -52,7 +52,7 @@ You must set ``items``. The ``variant`` option is optional.
     * - ``variant``
       - string
       - ``legend``
-      - Where the bar shows labels and counts. Set it to ``legend``, ``labels``, or ``linked``, as the next section describes. The template uses ``legend`` for any other value.
+      - Where the bar shows labels and counts. Set it to ``legend``, ``labels``, or ``linked``, as the next section describes. Any other value renders the ``legend`` layout, but the other parts don't fade when the reader hovers over or focuses on a legend entry.
 
 Each item takes these keys:
 
@@ -80,7 +80,7 @@ The variants draw the same bar, but place the labels and counts differently:
 
 * ``legend`` shows a list below the bar. Each list entry has a colored dot, the label, and the count, and links to the item's ``href``. Screen readers skip the bar and read the list. Mautic's usage panels use this variant.
 * ``labels`` shows the label and the count below each part. The part and its caption link to the item's ``href`` together. The template cuts long labels short to fit the part and shows the full label when the reader hovers over it.
-* ``linked`` shows only the bar. Each part shows its label and count in a tooltip and links to the item's ``href``. Screen readers announce each part's label and count. Use it where space is tight, because the reader sees no counts until they hover over or focus on a part.
+* ``linked`` shows only the bar. Each part shows its label and count in a tooltip and links to the item's ``href``. Screen readers announce each part's label and count. Use it where space is tight, because the reader sees no counts until they hover over or focus on a part. A part without an ``href`` isn't a link, so readers can't reach it or open its tooltip with the keyboard. Hovering over it doesn't fade the other parts.
 
 For example, to show captions below the parts:
 
