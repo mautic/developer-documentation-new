@@ -118,7 +118,7 @@ See JSON code example.
      - The Category description
    * - ``color``
      - string
-     - The Category color as a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``
+     - The Category color as stored. Mautic saves only a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``. A Category saved before Mautic validated colors can return another value, such as ``Blue``.
    * - ``bundle``
      - string
      - The bundle where the Category is available
@@ -210,7 +210,7 @@ Returns a list of Contact Categories available to the User. This list isn't filt
      - The Category description
    * - ``color``
      - string
-     - The Category color as a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``
+     - The Category color as stored. Mautic saves only a hex value with 3 or 6 digits, such as ``b36262`` or ``#b36262``. A Category saved before Mautic validated colors can return another value, such as ``Blue``.
    * - ``bundle``
      - string
      - The bundle where the Category is available

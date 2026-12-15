@@ -10,7 +10,7 @@ The template has two types:
 
 .. vale off
 
-When the item has no Category, or the Category has no title, the template shows 'Uncategorized' with a gray color. The ``expanded`` type also shows the 'Uncategorized' text in gray instead of the normal text color.
+When the item has no Category, the template shows 'Uncategorized' with a gray color. When the Category has no title, the template shows 'Uncategorized' but keeps the Category's color. In both cases, the ``expanded`` type shows the 'Uncategorized' text in gray instead of the normal text color.
 
 .. vale on
 
@@ -52,7 +52,7 @@ Template options
     * - ``category``
       - Category entity or ``null``
       - None
-      - The Category to show. The template reads its ``title`` and ``color``. When the ``color`` isn't a hex value, the template uses gray. When you leave it out or pass ``null``, the template treats the item as having no Category.
+      - The Category to show. The template reads its ``title`` and ``color``. The template shows the ``color`` when it's a hex value with 3, 4, 6, or 8 digits. A leading ``#`` is optional. For any other value, the template uses gray. Mautic saves only 3- or 6-digit colors, but the template also shows 4- and 8-digit colors that Categories stored before Mautic validated colors. When you leave it out or pass ``null``, the template treats the item as having no Category.
     * - ``type``
       - string
       - ``expanded``
