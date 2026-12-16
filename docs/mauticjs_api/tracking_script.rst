@@ -620,7 +620,7 @@ The method takes these steps:
 
 #. Sets ``MauticJS.trackingEnabled`` to ``false``, so the webpage sends no more tracking requests, such as the ``mt('send', 'pageview')`` requests to ``/mtc/event``. The tracking script also stops reading identifiers from local storage and stops adding them to requests.
 #. Removes ``mtc_id`` from the website's cookies and local storage. The withdrawal doesn't send it.
-#. Waits for page events that are still on their way, for up to 10 seconds. This covers requests to ``/mtc/event`` and the tracking image that the script loads when such a request fails. Mautic's answer to a page event sets its ``mautic_device_id`` cookie again, so the withdrawal goes out after it and Mautic forgets that device too. The tracking script doesn't store the IDs from that answer on the website.
+#. Waits for page events that are still on their way, for up to 10 seconds. This covers requests to ``/mtc/event``, the tracking image that the script loads when such a request fails, and the ``GET /mtc`` request that looks up the Contact after the tracking image loads. Mautic's answer to each of these sets its ``mautic_device_id`` cookie again, so the withdrawal goes out after it and Mautic forgets that device too. The tracking script doesn't store the IDs from that answer on the website.
 #. Sends a ``POST`` request to ``/mtc/withdraw`` with the device IDs that the website's ``mautic_device_id`` cookie and local storage hold.
 #. After Mautic responds with ``{"success": 1}``, removes ``mautic_device_id`` from the website's cookies and local storage.
 #. If the request fails, sends the withdrawal again with ``navigator.sendBeacon()``. That request needs no CORS answer, and the browser sends Mautic's cookies with it, so Mautic acts on it. The script can't read Mautic's response to it. When ``navigator.sendBeacon()`` returns ``true``, the browser delivers the request even after the page closes, so the script also removes ``mautic_device_id`` from the website.
@@ -632,7 +632,7 @@ The optional ``callback`` receives two arguments:
 
 The device IDs stay on the website only when the script couldn't send the withdrawal at all. After ``false`` and ``false``, you can call the method again.
 
-The visitor might leave the page, with a ``pagehide`` event, before Mautic answers or while the method still waits for page events. The method then sends the withdrawal with ``navigator.sendBeacon()`` straight away. It removes ``mautic_device_id`` when the browser accepts that request. The callback doesn't run in that case.
+The visitor might leave the page, with a ``pagehide`` event, before Mautic answers or while the method still waits for page events or the Contact lookup. The method then sends the withdrawal with ``navigator.sendBeacon()`` straight away. It removes ``mautic_device_id`` when the browser accepts that request. The callback doesn't run in that case.
 
 The website might be on a different domain than Mautic, with **Restrict Domains** set to **Yes** in Mautic's CORS settings. Then add the website's domain to **Valid Domains**, as for tracking requests to ``/mtc/event``. Otherwise, the browser blocks Mautic's answer to ``/mtc/withdraw``. The callback then receives ``false`` and ``true``. Mautic acts on the ``navigator.sendBeacon()`` request, and the script removes ``mautic_device_id`` from the website.
 
