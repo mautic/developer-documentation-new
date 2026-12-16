@@ -13,16 +13,20 @@ Entities and schema
 
 .. vale on
 
-Mautic uses :xref:`Doctrine Object Relational Mapper (ORM)<Doctrine ORM>` to define the schema. Plugins define their schema using entity classes stored in its ``Entity`` directory. Define the schema for the entity through Doctrine's :xref:`PHP static function mapping<Doctrine ORM PHP mapping>`, Doctrine attributes such as ``#[ORM\Column]``, or both.
+Mautic uses :xref:`Doctrine Object Relational Mapper (ORM)<Doctrine ORM>` to define the schema. Plugins define their schema using entity classes stored in its ``Entity`` directory. Define the schema for the entity with Doctrine attributes such as ``#[ORM\Column]``. Add Doctrine's :xref:`PHP static function mapping<Doctrine ORM PHP mapping>` only for mapping that Mautic's ``ClassMetadataBuilder`` helpers build.
 
 Mautic registers a Plugin's ``Entity`` directory with Doctrine when an entity in it has a ``loadMetadata()`` method or an ``#[ORM\Entity]``, ``#[ORM\MappedSuperclass]``, or ``#[ORM\Embeddable]`` attribute. If the entity has an ``#[ORM\Entity]`` or ``#[ORM\MappedSuperclass]`` attribute, Mautic reads its attributes first and then calls ``loadMetadata()`` if the entity has one, so ``loadMetadata()`` can add to or override the attribute mapping. This lets an entity map its columns with attributes and keep ``loadMetadata()`` only for mapping that Mautic's ``ClassMetadataBuilder`` helpers build. Mautic ignores the property attributes of an entity that has neither class attribute, even if it has a ``loadMetadata()`` method, so the schema doesn't include those columns.
 
 An entity's ``loadMetadata()`` holds only the mapping that its attributes don't declare, and many Core entities, including ``FormEntity``, don't have one. To read an entity's complete mapping, call ``getClassMetadata()`` on the entity manager instead of calling ``loadMetadata()``.
 
-Entity PHP static function mapping
-**********************************
+Entity attributes
+*****************
 
-You can build the schema through Doctrine's ``Doctrine\ORM\Mapping\Builder\ClassMetadataBuilder`` class. Refer to :xref:`Doctrine ORM PHP mapping` for methods available. Mautic also provides a decorated ``ClassMetadataBuilder`` class through ``Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder`` described below.
+Map an entity's table, columns, and repository with PHP attributes from Doctrine's ``Doctrine\ORM\Mapping`` namespace. Refer to :xref:`Doctrine's documentation on available attributes<Doctrine ORM attributes>`.
+
+.. note::
+
+   Mautic uses Doctrine ORM 3, which doesn't support DocBlock annotations, such as ``@ORM\Entity``.
 
 .. code-block:: php
 
@@ -33,38 +37,23 @@ You can build the schema through Doctrine's ``Doctrine\ORM\Mapping\Builder\Class
     namespace MauticPlugin\HelloWorldBundle\Entity;
 
     use Doctrine\DBAL\Types\Types;
-    use Doctrine\ORM\Mapping\ClassMetadata;
-    use Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder;
+    use Doctrine\ORM\Mapping as ORM;
 
+    #[ORM\Entity(repositoryClass: WorldRepository::class)]
+    #[ORM\Table(name: 'hello_world')]
+    #[ORM\Index(name: 'is_enabled', columns: ['is_enabled'])]
     class World
     {
+        #[ORM\Id]
+        #[ORM\GeneratedValue]
+        #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
         private ?int $id = null;
+
+        #[ORM\Column(type: Types::STRING)]
         private ?string $world = null;
+
+        #[ORM\Column(name: 'is_enabled', type: Types::BOOLEAN)]
         private bool $isEnabled = false;
-
-        /**
-         * @param ClassMetadata<self> $metadata
-         */
-        public static function loadMetadata(ClassMetadata $metadata): void
-        {
-            $builder = new ClassMetadataBuilder($metadata);
-
-            $builder
-                ->setTable('hello_world')
-                ->setCustomRepositoryClass(WorldRepository::class)
-                ->addIndex(['is_enabled'], 'is_enabled');
-
-            $builder->addId();
-
-            $builder
-                ->createField('world', Types::STRING)
-                ->build();
-
-            $builder
-                ->createField('isEnabled', Types::BOOLEAN)
-                ->columnName('is_enabled')
-                ->build();
-        }
 
         public function getId(): ?int
         {
@@ -91,6 +80,13 @@ You can build the schema through Doctrine's ``Doctrine\ORM\Mapping\Builder\Class
             $this->isEnabled = $isEnabled;
         }
     }
+
+Entity PHP static function mapping
+**********************************
+
+When an entity needs mapping that Mautic's ``ClassMetadataBuilder`` helpers build, such as ``addCategory()`` or ``addPublishDates()``, add a ``public static function loadMetadata(ClassMetadata $metadata): void`` method to the entity. In it, create the builder with ``new ClassMetadataBuilder($metadata)`` and call the helpers. When the entity also has an ``#[ORM\Entity]`` attribute, Mautic calls ``loadMetadata()`` after it reads the attributes, so the method adds to or overrides the attribute mapping.
+
+``Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder`` decorates Doctrine's ``Doctrine\ORM\Mapping\Builder\ClassMetadataBuilder`` class. Refer to :xref:`Doctrine ORM PHP mapping` for the methods Doctrine provides.
 
 .. php:class:: Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder
 
@@ -242,85 +238,6 @@ You can build the schema through Doctrine's ``Doctrine\ORM\Mapping\Builder\Class
 
         :returns: Returns ``TRUE`` if the field is a ``string`` type or is indexed.
         :returntype: bool
-
-Entity attributes
-*****************
-
-You can choose to use PHP 8 attributes instead of the PHP static method. Refer to :xref:`Doctrine's documentation on available attributes<Doctrine ORM attributes>`.
-
-.. note::
-
-   Mautic uses Doctrine ORM 3, which maps entities with PHP 8 attributes, such as ``#[ORM\Entity]``, or with the PHP static function mapping described in the preceding section. Doctrine ORM 3 doesn't support DocBlock annotations, such as ``@ORM\Entity``.
-
-.. code-block:: php
-
-    <?php
-
-    declare(strict_types=1);
-
-    namespace MauticPlugin\HelloWorldBundle\Entity;
-
-    use Doctrine\DBAL\Types\Types;
-    use Doctrine\ORM\Mapping as ORM;
-
-    #[ORM\Entity(repositoryClass: WorldRepository::class)]
-    #[ORM\Table(name: 'hello_world')]
-    #[ORM\Index(name: 'is_enabled', columns: ['is_enabled'])]
-    class World
-    {
-        #[ORM\Id]
-        #[ORM\GeneratedValue]
-        #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
-        private ?int $id = null;
-
-        #[ORM\Column(type: Types::STRING)]
-        private ?string $world = null;
-
-        #[ORM\Column(name: 'is_enabled', type: Types::BOOLEAN)]
-        private bool $isEnabled = false;
-
-        public function getId(): ?int
-        {
-            return $this->id;
-        }
-
-        public function getWorld(): ?string
-        {
-            return $this->world;
-        }
-
-        public function setWorld(string $world): void
-        {
-            $this->world = $world;
-        }
-
-        public function isEnabled(): bool
-        {
-            return $this->isEnabled;
-        }
-
-        public function setIsEnabled(bool $isEnabled): void
-        {
-            $this->isEnabled = $isEnabled;
-        }
-    }
-
-
-        public function getId(): string
-        {
-            return $this->id;
-        }
-
-        public function getName(): string
-        {
-            return $this->name;
-        }
-
-        public function setName(string $name): void
-        {
-            $this->name = $name;
-        }
-    }
 
 Plugin schema migrations
 ************************
