@@ -654,7 +654,9 @@ The endpoint only expires cookies on Mautic's domain. If a consent manager calls
 
 Withdrawal only removes the link between the browser's device IDs and the Contact. Mautic doesn't delete or change the Contact, and it doesn't record the withdrawal. The Contact's recorded activity stays until the website deletes the Contact or removes that data. This includes its hits, which still hold the old device ID, its IP addresses, Form submissions, and Asset downloads.
 
-Withdrawal covers website pages that load the tracking script. It doesn't cover Mautic Landing Pages or tracked links, which Mautic tracks on the server:
+Withdrawal stops tracking only on the current webpage. Neither Mautic nor the tracking script stores the visitor's choice. The visitor might reload the webpage or open another one that loads ``/mtc.js`` or ``/mautic-tracking.js``. The script then tracks the browser again with a new device ID. To keep tracking off, the consent manager stores the visitor's choice and doesn't load the tracking script again until the visitor consents again.
+
+The consent manager can only keep tracking off on website pages where it controls whether the tracking script loads. That doesn't cover Mautic Landing Pages or tracked links, which Mautic tracks on the server:
 
 * Mautic records every Landing Page view on the server, and Landing Pages load ``/mtc.js`` themselves. If the visitor opens or reloads a Landing Page after withdrawing consent, Mautic tracks the browser again, whatever the consent manager does.
 * Mautic records clicks on tracked links on the server.
