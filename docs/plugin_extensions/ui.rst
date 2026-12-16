@@ -28,26 +28,26 @@ Mautic dispatches the ``Mautic\CoreBundle\Event\CustomButtonEvent`` for Plugins 
 
 .. php:class:: Mautic\CoreBundle\Event\CustomButtonEvent
 
-    .. php:method:: public function getLocation()
+    .. php:method:: public function getLocation(): ?string
 
-        :return: Requested location for the button.
+        :return: Requested location for the button, or ``null`` if the request has no location.
 
     .. php:method:: public function getButtons()
 
         :return: Array of registered buttons.
         :returntype: array
 
-    .. php:method:: public function addButtons(array $buttons, $location = null, $route = null)
+    .. php:method:: public function addButtons(array $buttons, array|string|null $location = null, array|string|null $route = null): static
 
         :param array[] $buttons: Array of buttons.
-        :param string $location: Location of the button to be placed.
-        :param string $route: Route.
+        :param array|string|null $location: Location, or array of locations, where the buttons appear. ``null`` adds the buttons in any location.
+        :param array|string|null $route: Route name, or an array of a route name and its route parameters, where the buttons appear. ``null`` adds the buttons on any route.
 
-    .. php:method:: public function addButton(array $button, $location = null, $route = null)
+    .. php:method:: public function addButton(array $button, ?string $location = null, array|string|null $route = null): static
 
         :param array[] $button: :ref:`Details for button<components/ui:Button Array Format>`.
-        :param string $location: Location of the button to be placed.
-        :param string $route: Route.
+        :param ?string $location: Location where the button appears. ``null`` adds the button in any location.
+        :param array|string|null $route: Route name, or an array of a route name and its route parameters, where the button appears. ``null`` adds the button on any route.
 
 A Plugin can inject the buttons into five places in Mautic's UI.
 
@@ -149,7 +149,7 @@ Registering Integration to inject buttons
                     $event
                         ->addButton(
                             $sendEmailButton,
-                            // Location of where to inject the button; this can be an array of multiple locations
+                            // Location of where to inject the button
                             ButtonHelper::LOCATION_PAGE_ACTIONS,
                             ['mautic_contact_action', ['objectAction' => 'view']]
                         )
