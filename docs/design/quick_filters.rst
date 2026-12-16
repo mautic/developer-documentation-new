@@ -15,7 +15,7 @@ Mautic implements quick filters using a combination of Twig templates and JavaSc
 Implementing quick filters
 ==========================
 
-To add quick filters to a list view, include the ``list_toolbar.html.twig`` template and pass the ``quickFilters`` option. Define ``quickFilters`` as a mapping of groups. Each key is the translation key for the group's header, and each value holds the group's filters:
+To add quick filters to a list view, include the ``list_toolbar.html.twig`` template and pass the ``quickFilters`` option. Define ``quickFilters`` as a mapping of groups. Each key is the translation key for the group's header, and each value holds the group's filters. This example uses filters from the Forms list view:
 
 .. code-block:: twig
 
@@ -54,7 +54,7 @@ To add quick filters to a list view, include the ``list_toolbar.html.twig`` temp
            'mautic.core.quick_filters.others': {
                'filters': [
                    {
-                       'search': 'has:results',
+                       'search': 'mautic.form.form.searchcommand.hasresults',
                        'label': 'mautic.core.search.quickfilter.form_results',
                        'tooltip': 'mautic.core.search.quickfilter.form_results.tooltip',
                        'icon': 'ri-file-list-2-line'
@@ -87,7 +87,7 @@ Quick filter options
 
 You define each quick filter as an associative array with the following keys:
 
-* ``search``: the search command to apply, either as a translation key or as a literal command such as ``has:results``
+* ``search``: the search command to apply, either as a translation key or as a literal command such as ``has:results``. Use only commands that the list view supports. For example, ``has:results`` filters the Forms list, but the Emails list doesn't support it.
 * ``label``: the displayed text for the filter button
 * ``tooltip``: the tooltip text shown on hover
 * ``icon``: the CSS class for the icon displayed on the button
