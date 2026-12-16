@@ -42,23 +42,27 @@ You can define multiple quick filters by adding more items to the ``quickFilters
 
 .. code-block:: twig
 
-   'quickFilters': [
-       {
-           'search': 'is:admin',
-           'label': 'mautic.user.role.form.isadmin',
-           'tooltip': 'mautic.core.search.quickfilter.is_admin',
-           'icon': 'ri-admin-line'
-       },
-       {
-           'search': 'is:published',
-           'label': 'mautic.core.form.active',
-           'tooltip': 'mautic.core.search.quickfilter.is_published',
-           'icon': 'ri-check-line'
-       },
-       {
-           'search': 'is:unpublished',
-           'label': 'mautic.core.form.inactive',
-           'tooltip': 'mautic.core.search.quickfilter.is_unpublished',
-           'icon': 'ri-close-line'
-       }
-   ]
+   {{ include('@MauticCore/Helper/list_toolbar.html.twig', {
+       'searchValue': searchValue,
+       'action': currentRoute,
+       'quickFilters': [
+           {
+               'search': 'is:admin',
+               'label': 'mautic.user.role.form.isadmin',
+               'tooltip': 'mautic.core.search.quickfilter.is_admin',
+               'icon': 'ri-admin-line'
+           },
+           {
+               'search': 'is:published',
+               'label': 'mautic.core.form.active',
+               'tooltip': 'mautic.core.search.quickfilter.is_published',
+               'icon': 'ri-check-line'
+           },
+           {
+               'search': 'is:unpublished',
+               'label': 'mautic.core.form.inactive',
+               'tooltip': 'mautic.core.search.quickfilter.is_unpublished',
+               'icon': 'ri-close-line'
+           }
+       ]
+   }) }}
