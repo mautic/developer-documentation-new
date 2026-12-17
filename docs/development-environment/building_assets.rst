@@ -64,7 +64,7 @@ The production build also generates ``css/offline.css``, a compatibility stylesh
 Bootstrap framework
 ===================
 
-Mautic uses Bootstrap 5.3.8 for its UI framework. The Bootstrap SCSS source files come from the ``twbs/bootstrap`` Composer package. Mautic adds ``vendor/twbs/bootstrap/scss`` to the Sass load path, so you can import Bootstrap partials in your SCSS files.
+Mautic uses Bootstrap 5.3.9 for its UI framework. The Bootstrap SCSS source files come from the ``twbs/bootstrap`` Composer package. Mautic adds ``vendor/twbs/bootstrap/scss`` to the Sass load path, so you can import Bootstrap partials in your SCSS files.
 
 Write your Plugin templates, styles, and JavaScript for Bootstrap 5:
 

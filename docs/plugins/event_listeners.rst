@@ -270,7 +270,7 @@ Mautic dispatches the LeadBundle events for Contacts, Companies, Segments, Tag m
    * - Companies
      - ``CompanyPreSaveEvent``, ``CompanyPostSaveEvent``, ``CompanyPreDeleteEvent``, ``CompanyPostDeleteEvent``, ``CompanySoftDeleteEvent``, ``CompanyPreMergeEvent``, ``CompanyPostMergeEvent``, ``CompanyBuildSearchEvent``
    * - Segments
-     - ``ListPreSaveEvent``, ``ListPostSaveEvent``, ``ListPreUnpublishEvent``, ``ListPreDeleteEvent``, ``ListDeleteEvent``, ``ListPostDeleteEvent``, ``ListChangeEvent``, ``ListBatchChangeEvent``, ``ListPreProcessListEvent``
+     - ``ListPreUnpublishEvent``, ``ListDeleteEvent``, ``ListChangeEvent``, ``ListBatchChangeEvent``, ``ListPreProcessListEvent``
    * - Segment filters
      - ``LeadListFiltersChoicesEvent``, ``LeadListFilteringEvent``, ``LeadListFiltersOperatorsEvent``, ``LeadListFiltersDecoratorDelegateEvent``, ``LeadListMergeFiltersEvent``, ``LeadListQueryBuilderGeneratedEvent``, ``SegmentOperatorQueryBuilderEvent``, ``SegmentDictionaryGenerationEvent``, ``FormAdjustmentEvent``, ``TypeOperatorsEvent``, ``FieldOperatorsEvent``, ``ListFieldChoicesEvent``
    * - Field columns
@@ -295,7 +295,9 @@ Several lifecycle events share a base class, so a listener method can type-hint 
 
 Mautic creates a separate event object for the events before and after a save, delete, or merge. A value that a listener stores on the earlier event object isn't available to listeners of the later one. Both events receive the same entity, such as the same ``Lead``, so changes that a listener makes to the entity carry over to the later event.
 
-To react when Mautic saves or deletes a Contact, a Custom Field, a Contact note, an import, a Tag, or a Contact's device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your listener handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+To react when Mautic saves or deletes a Contact, a Custom Field, a Segment, a Contact note, an import, a Tag, or a Contact's device, subscribe to the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace, described in :ref:`Entity save and delete events <entity save and delete events>`. Return early when ``getEntity()`` doesn't return the entity your listener handles, such as a ``Mautic\LeadBundle\Entity\Lead``, a ``Mautic\LeadBundle\Entity\LeadField``, a ``Mautic\LeadBundle\Entity\LeadList``, a ``Mautic\LeadBundle\Entity\LeadNote``, or a ``Mautic\LeadBundle\Entity\Import``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a Contact to track a new visitor. Form Fields go through the same generic events, so a Custom Field listener receives them too.
+
+Segments also have two dedicated events, ``ListPreUnpublishEvent`` and ``ListDeleteEvent``, which extend ``LeadListEvent``. Read the Segment from them with ``getList()``. Mautic dispatches ``ListPreUnpublishEvent`` before it turns off an active Segment. When a User deletes a Segment, Mautic dispatches ``EntityPreDelete``, marks the Segment as deleted, and then dispatches ``ListDeleteEvent``. Mautic dispatches ``EntityPostDelete`` for the Segment only when it removes the Segment from the database. That happens right after ``ListDeleteEvent``, or later when the ``mautic:segment:delete`` command runs if the ``delete_segment_in_background`` setting is on.
 
 ``LeadPreBatchSaveEvent`` and ``LeadPostBatchSaveEvent`` wrap the generic events for each Contact in the batch. Their ``getLeadsEvents()`` method returns those events, so read each Contact with ``getEntity()``.
 
@@ -446,6 +448,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\LeadBundle\Entity\Lead``
 * ``Mautic\LeadBundle\Entity\LeadDevice``
 * ``Mautic\LeadBundle\Entity\LeadField``
+* ``Mautic\LeadBundle\Entity\LeadList``
 * ``Mautic\LeadBundle\Entity\LeadNote``
 * ``Mautic\LeadBundle\Entity\Tag``
 * ``Mautic\NotificationBundle\Entity\Notification``
