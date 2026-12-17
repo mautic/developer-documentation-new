@@ -241,9 +241,26 @@ See :ref:`themes/forms:Customizing forms` on how to customize Form fields.
 Template sandbox restrictions
 =============================
 
-Mautic renders User-uploaded Theme templates in a restricted Twig sandbox environment. The sandbox blocks certain functions and filters that could enable remote code execution, data leakage, or filesystem probing.
+Mautic renders User-uploaded Theme templates in a restricted Twig sandbox environment. The sandbox blocks certain functions and filters that could enable remote code execution, data leakage, or filesystem probing, such as the ``configGetParameter``, ``getEntity``, and ``source`` functions.
+
+Theme templates can use collection filters such as ``map``, ``filter``, ``reduce``, ``sort``, and ``find``. In the sandbox, Twig only accepts an arrow function as the callback for these filters:
+
+.. code-block:: twig
+
+    {{ items|map(item => item.name)|join(', ') }}
+
+Passing a PHP function name as a string callback, such as ``map('system')``, makes Twig throw a ``RuntimeError``.
 
 If your Theme template uses a restricted function or filter, Mautic throws an exception such as ``SecurityNotAllowedFilterError`` or ``SecurityNotAllowedFunctionError``. Use alternative approaches that don't require the restricted operation.
+
+The sandbox blocks the ``less_compile`` filter. It also limits method calls and property access. Templates can call methods and read properties only on Mautic and Plugin objects, such as the Email, Contact, Landing Page, and Form entities that Mautic passes to the template. On these objects, the sandbox applies these rules:
+
+* Templates can call methods whose names start with ``get``, ``is``, or ``has``, for example ``{{ email.getSubject() }}``.
+* The sandbox blocks some of these methods because they expose sensitive data or read files, such as ``getPassword``, ``getSalt``, ``getSecret``, ``getToken``, ``getApiKey``, ``getCredentials``, ``getPrivateKey``, and ``getFileContents``.
+* The sandbox blocks all other methods, including setters and magic methods such as ``__call`` and ``__get``. Form templates can still call ``showForContact``, ``increaseDisplayedFields``, ``generateFormName``, ``setCustomParameters``, ``setType``, and ``convertToArray``.
+* The sandbox blocks ``__toString`` on these objects too. The only object that allows ``__toString`` is ``Twig\Markup``, which holds content captured in a ``{% set %}...{% endset %}`` block.
+
+If your Theme template calls a blocked method, or calls a method or reads a property on any other object, such as a PHP ``DateTime`` object, Mautic throws a ``SecurityNotAllowedMethodError`` or ``SecurityNotAllowedPropertyError`` exception. To format a date, use the Twig ``date`` filter instead of calling ``format()`` on the object.
 
 Thumbnails
 ==========
@@ -275,7 +292,7 @@ Mautic uses Packagist to distribute Themes and Plugins. There are certain steps 
     },
     "minimum-stability": "dev",
     "require": {
-      "mautic/core": "^5.0"
+      "mautic/core-lib": "^7.0"
     }
   }
 
@@ -285,7 +302,7 @@ Mautic uses Packagist to distribute Themes and Plugins. There are certain steps 
   
     - ``.github/subtree-splitter-config.json`` - this file sets up the connection between the folder in the Mautic GitHub repository and the theme's individual repository. When merging changes into Core which impact this theme or making releases, GitHub pushes into the theme's repository automatically.  Add your Theme at the end of the list.
     - ``.github/workflows/gitsplit/theme-yourthemename.json`` - GitHub Actions uses this file to sync changes to the theme's repository. Create one for each new theme added to the Mautic repository.
-    - ``.githu/workflows/split-monorepo-in-multi-repo.yml`` - this file is used by the GitHub Action to create the matrix used when splitting up the repository and pushing changes out to the theme repositories. Update this file with the new theme names.
+    - ``.github/workflows/split-monorepo-in-multi-repo.yml`` - the GitHub Action uses this file to create the matrix for splitting up the repository and pushing changes out to the Theme repositories. Update this file with the new Theme names.
 
 3. Make the Pull Request with your Theme and the relevant files from previous steps to the Mautic repository. Once merged, the GitHub Action automatically pushes the changes out to your Theme repository.
 
