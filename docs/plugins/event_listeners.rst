@@ -690,6 +690,7 @@ Mautic dispatches these events for entities including the following:
 * ``Mautic\CampaignBundle\Entity\Campaign``
 * ``Mautic\CategoryBundle\Entity\Category``
 * ``Mautic\ChannelBundle\Entity\Message``
+* ``Mautic\ChannelBundle\Entity\MessageQueue``
 * ``Mautic\DynamicContentBundle\Entity\DynamicContent``
 * ``Mautic\EmailBundle\Entity\Email``
 * ``Mautic\FormBundle\Entity\Field``
