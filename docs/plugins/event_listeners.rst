@@ -975,12 +975,13 @@ Mautic 8 also changes how these events behave for code that creates or reads the
   * ``CompanyMergeEvent``
   * ``ContactExportSchedulerEvent``
   * ``ImportEvent``
+  * ``LeadEvent``
   * ``LeadListEvent``
   * ``LeadMergeEvent``
   * ``SaveBatchLeadsEvent``
   * ``TagMergeEvent``
 
-  If your Plugin creates one of these events with ``new``, create the matching subclass from the preceding tables instead. ``LeadEvent`` and ``ListChangeEvent`` are no longer ``final``. Mautic dispatches ``ListChangeEvent`` directly, and ``LeadIdentifiedEvent`` extends ``LeadEvent``.
+  If your Plugin creates one of these events with ``new``, create the matching subclass from the preceding tables instead. ``LeadIdentifiedEvent`` extends ``LeadEvent``. ``ListChangeEvent`` is no longer ``final``, and Mautic dispatches it directly.
 
 * The event Mautic dispatches before a save, delete, or merge and the event it dispatches afterward are now separate objects. A value that a listener sets on the earlier event isn't available to listeners of the later one.
 
