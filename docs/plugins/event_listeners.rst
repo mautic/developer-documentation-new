@@ -126,7 +126,7 @@ Subscribing by event class
 
 Mautic dispatches most events by the event object alone, following the Symfony convention that an event's class name is its event name. Key ``getSubscribedEvents()`` on ``EventClass::class``, as the earlier ``LeadSubscriber`` example does.
 
-A subscriber keyed on a name that Mautic doesn't dispatch under receives nothing, and Mautic doesn't raise an error or write a log entry. Some ``*Events`` classes define a constant for an event that Mautic dispatches by class, for example ``StageEvents::STAGE_ON_BUILD`` for ``StageBuilderEvent``. Key subscribers for these events on the event class, not on the constant.
+A subscriber keyed on a name that Mautic doesn't dispatch under receives nothing, and Mautic doesn't raise an error or write a log entry. Some ``*Events`` classes keep constants that hold Webhook event types, not event names, for example ``LeadEvents::LEAD_POST_SAVE``. Mautic dispatches the matching event by class, so key subscribers on the event class, not on the constant.
 
 Mautic dispatches the events that a bundle or Plugin names when it registers a Campaign action, condition, or decision, a Form submit action or Form Field validation, or a Point Trigger event under a string event name. Mautic dispatches these events under the ``eventName`` or ``batchEventName`` value from the registration, so key their subscribers on that value.
 
@@ -233,7 +233,7 @@ Mautic dispatches the following FormBundle events by event class. The classes li
    * - ``FieldCollectEvent``
      - Dispatched when Mautic collects the fields of an object that Form Fields can map to.
 
-``FormEvents`` defines the ``FORM_ON_SUBMIT``, ``FORM_ON_BUILD``, ``ON_OBJECT_COLLECT``, and ``ON_FIELD_COLLECT`` constants, but Mautic doesn't dispatch these events under them. The ``FORM_ON_SUBMIT`` string value, ``mautic.form_on_submit``, is the Webhook event type for Form submissions, so Webhook configuration uses that string.
+The ``FormEvents::FORM_ON_SUBMIT`` constant holds ``mautic.form_on_submit``, the Webhook event type for Form submissions. Mautic doesn't dispatch ``SubmissionEvent`` under this name, so subscribe to ``SubmissionEvent::class``.
 
 When Mautic saves or deletes a Form or Form Field, it dispatches the generic entity events described in :ref:`Entity save and delete events <entity save and delete events>`.
 
