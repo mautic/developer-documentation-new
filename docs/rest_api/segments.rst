@@ -87,7 +87,8 @@ Response
               }
           ],
           "isGlobal": true,
-          "isPreferenceCenter": false
+          "isPreferenceCenter": false,
+          "rebuildIntervalMinutes": 60
       }
    }
 
@@ -151,6 +152,9 @@ Segment properties
    * - ``isPreferenceCenter``
      - boolean
      - Preference center status - set to ``1`` or ``true`` to include the Segment in preference centers. When not set, it defaults to hidden
+   * - ``rebuildIntervalMinutes``
+     - integer
+     - How often, in minutes, the ``mautic:segments:update`` command rebuilds the Segment. ``null`` means the command rebuilds it on every run
 
 .. vale off
 
@@ -248,7 +252,8 @@ Response
                   }
               ],
               "isGlobal": true,
-              "isPreferenceCenter": false
+              "isPreferenceCenter": false,
+              "rebuildIntervalMinutes": null
           },
           // ...
       }
@@ -362,6 +367,9 @@ POST parameters
    * - ``isPreferenceCenter``
      - boolean
      - Preference center status - set to ``1`` or ``true`` to include the Segment in preference centers. When not set, it defaults to hidden
+   * - ``rebuildIntervalMinutes``
+     - integer
+     - How often, in minutes, the ``mautic:segments:update`` command rebuilds the Segment. Use a value from ``15`` to ``1440``. When not set, the command rebuilds the Segment on every run
 
 Response
 ========
