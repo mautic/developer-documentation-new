@@ -464,7 +464,7 @@ To react when Mautic saves or deletes an Asset, subscribe to the generic ``Entit
 
 .. note::
 
-   The WebhookBundle applies the :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>` change. Mautic 8 converted only ``WebhookBuilderEvent``, ``WebhookQueueEvent``, and ``WebhookRequestEvent``, so key ``getSubscribedEvents()`` on the event class, for example ``WebhookBuilderEvent::class``, not on the matching ``Mautic\WebhookBundle\WebhookEvents`` constant.
+   The WebhookBundle applies the :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>` change. Mautic 8 converted only ``WebhookBuilderEvent``, ``WebhookQueueEvent``, and ``WebhookRequestEvent``, so key ``getSubscribedEvents()`` on the event class, for example ``WebhookBuilderEvent::class``.
 
    To react when Mautic saves or deletes a Webhook, subscribe to the generic entity events described in :ref:`Entity save and delete events <entity save and delete events>`. When Mautic stops a failing Webhook, it dispatches ``WebhookKillEvent`` by class name.
 
@@ -478,7 +478,7 @@ Since Mautic 8, some bundles dispatch an event by the event object alone rather 
 
 .. note::
 
-   Since Mautic 8, Mautic dispatches ``Mautic\StageBundle\Event\StageBuilderEvent`` by the event object alone. Key ``getSubscribedEvents()`` on ``StageBuilderEvent::class``, not on ``StageEvents::STAGE_ON_BUILD`` or the string ``mautic.stage_on_build``. Those constants remain for backward compatibility but no longer dispatch this event. Mautic still dispatches ``STAGE_ON_ACTION`` and ``ON_CAMPAIGN_BATCH_ACTION`` by their string constants. When Mautic saves or deletes a Stage, it dispatches the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\StageBundle\Entity\Stage``.
+   Since Mautic 8, Mautic dispatches ``Mautic\StageBundle\Event\StageBuilderEvent`` by the event object alone. Key ``getSubscribedEvents()`` on ``StageBuilderEvent::class``, not on the string ``mautic.stage_on_build``. Mautic still dispatches ``StageEvents::ON_CAMPAIGN_BATCH_ACTION`` by its string constant. When Mautic saves or deletes a Stage, it dispatches the generic ``EntityPreSave``, ``EntityPostSave``, ``EntityPreDelete``, and ``EntityPostDelete`` events from the ``Mautic\CoreBundle\Event`` namespace. Return early when ``getEntity()`` doesn't return a ``Mautic\StageBundle\Entity\Stage``.
 
    .. code-block:: php
 
@@ -547,7 +547,7 @@ PHP can't instantiate an abstract class, so code that creates a ``WidgetDetailEv
 
 .. note::
 
-   Since Mautic 8.0, Mautic dispatches the authentication content and Segment filtering events by class name - see :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`. To inject HTML into the login UI, key ``getSubscribedEvents()`` on ``Mautic\UserBundle\Event\AuthenticationContentEvent::class``. To apply custom Segment filter logic, key it on ``Mautic\LeadBundle\Event\LeadListFilteringEvent::class``. The ``LeadEvents::LIST_FILTERS_ON_FILTERING`` constant remains defined, but a subscriber still keyed on it silently receives nothing. Mautic 8 removes the ``UserEvents`` class, so a subscriber that still references ``UserEvents::USER_AUTHENTICATION_CONTENT`` raises a class-not-found error.
+   Since Mautic 8.0, Mautic dispatches the authentication content and Segment filtering events by class name - see :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`. To inject HTML into the login UI, key ``getSubscribedEvents()`` on ``Mautic\UserBundle\Event\AuthenticationContentEvent::class``. To apply custom Segment filter logic, key it on ``Mautic\LeadBundle\Event\LeadListFilteringEvent::class``. Mautic 8 removes the ``UserEvents`` class, so a subscriber that still references ``UserEvents::USER_AUTHENTICATION_CONTENT`` raises a class-not-found error.
 
 .. note::
 
