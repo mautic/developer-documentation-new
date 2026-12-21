@@ -42,7 +42,7 @@ Selecting rows and running batch actions
 
 Set ``selection`` to ``multi`` to add a checkbox to each row and a checkbox in the header that selects every visible row, except rows with ``isDisabled`` set to ``true``. Set it to ``single`` to add a radio button to each row instead.
 
-With ``multi`` selection, pass ``batchActions`` to show buttons for the selected rows. While the reader has at least one row selected, the buttons replace the toolbar at the top of the table, next to the number of selected rows and a **Cancel** button that clears the selection. Each selection input's ``value`` is the row's ``id``, so your batch action's JavaScript can read the selected rows from the checked inputs. The template replaces spaces, ``[``, and ``.`` in the ``id`` with ``-`` and removes ``]``, so a row with the ``id`` ``a.b`` submits ``a-b``.
+With ``multi`` selection, pass ``batchActions`` to show buttons for the selected rows. While the reader has at least one row selected, the buttons replace the toolbar at the top of the table, next to the number of selected rows and a **Cancel** button that clears the selection. Each selection input's ``value`` is the row's ``id``, so your batch action's JavaScript can read the selected rows from the checked inputs.
 
 .. code-block:: twig
 
@@ -110,7 +110,7 @@ You must set ``columns`` and ``rows`` to show data. All other options are option
     * - ``description``
       - string
       - None
-      - Text below the title. The template shows it only when you set ``title``.
+      - Text at the top of the table, below the title when you set ``title``.
     * - ``label``
       - string
       - The value of ``title``
@@ -246,7 +246,7 @@ Each entry in ``rows`` accepts these keys. All of them are optional.
     * - ``id``
       - string or number
       - The row's zero-based position in ``rows``
-      - The row's identifier. It's the ``value`` of the row's selection input, with spaces, ``[``, and ``.`` replaced by ``-`` and ``]`` removed.
+      - The row's identifier. It's the ``value`` of the row's selection input.
     * - ``cells``
       - map
       - Empty map
@@ -304,7 +304,7 @@ A cell value can be a string or a number, which the template escapes as HTML. To
 * ``trustedHtml`` - HTML content that the template doesn't escape or sanitize, such as the output of an ``include``. It replaces ``html`` and ``label``. Pass only HTML that your template rendered.
 * ``icon`` - an icon class, such as ``ri-mail-line``, shown before the content.
 * ``href`` - a URL. The template wraps the content in a link.
-* ``className`` and ``attr`` - extra CSS classes and HTML attributes for the cell content. Set an attribute to ``false`` to leave it out.
+* ``className`` and ``attr`` - extra CSS classes and HTML attributes for the cell content. A ``class`` in ``attr`` adds to ``className``. Set an attribute to ``false`` to leave it out.
 * ``sortValue`` - the value that browser sorting uses for the cell. Set it when the cell shows HTML or formatted text. Without it, sorting uses ``label``.
 
 .. code-block:: twig
