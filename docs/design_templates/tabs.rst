@@ -38,7 +38,7 @@ Include ``@MauticCore/Components/tabs.html.twig`` and pass a ``tabs`` array with
 
 The template passes each tab's ``label`` through Twig's ``trans`` filter, so you can pass translation keys or plain strings. It outputs ``content`` with the ``raw`` filter and doesn't escape it, so escape any User-supplied values when you build the content.
 
-Mautic remembers the last tab a User opened in each tab list and opens it again when the User reloads the page. Pages whose path ends in ``/new``, such as the page for creating a Segment, always open the tab that ``selectedIndex`` sets.
+Mautic remembers the last tab a User opened in each tab list and opens it again when the User reloads the page. It doesn't reopen a tab that's unavailable or hidden. Pages whose path ends in ``/new``, such as the page for creating a Segment, always open the tab that ``selectedIndex`` sets.
 
 Template options
 ================
@@ -64,7 +64,7 @@ These options apply to the whole tab list. All of them are optional except ``tab
     * - ``selectedIndex``
       - integer
       - ``0``
-      - The zero-based position of the tab that's open when the page loads.
+      - The zero-based position of the tab that's open when the page loads. If no tab has that position, or that tab is unavailable, the template opens the first available tab.
     * - ``layer``
       - string
       - ``two``
