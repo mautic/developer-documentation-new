@@ -60,7 +60,7 @@ These options apply to the whole tab list. All of them are optional except ``tab
     * - ``variant``
       - string
       - ``line``
-      - The tab style. Use ``line`` for tabs with an underline, ``contained`` for tabs with a background, such as the tabs on the Contact detail view, ``iconOnly`` for tabs that show only an icon or a tag, or ``vertical`` for contained tabs stacked in a column.
+      - The tab style. Use ``line`` for tabs with an underline, or ``iconOnly`` for tabs that show only an icon or a tag. Use ``contained`` for tabs with a background, such as the tabs on the Contact detail view. Use ``vertical`` for contained tabs in a column beside the panels. On screens narrower than 992px, ``vertical`` tabs show in a row over the panels.
     * - ``selectedIndex``
       - integer
       - ``0``
