@@ -625,6 +625,8 @@ The method takes these steps:
 #. After Mautic responds with ``{"success": 1}``, removes ``mautic_device_id`` from the website's cookies and local storage.
 #. If the request fails, sends the withdrawal again with ``navigator.sendBeacon()``. That request needs no CORS answer, and the browser sends Mautic's cookies with it, so Mautic acts on it. The script can't read Mautic's response to it. When ``navigator.sendBeacon()`` returns ``true``, the browser delivers the request even after the page closes, so the script also removes ``mautic_device_id`` from the website.
 
+Mautic might already have processed a request that the method aborts after 10 seconds. Mautic then keeps the device ID that its answer to that request carries. The browser never receives that ID, so the withdrawal can't send it, and the ID doesn't identify the browser.
+
 The optional ``callback`` receives two arguments:
 
 * ``success`` - ``true`` when Mautic responds with ``{"success": 1}``. ``false`` when the request fails or Mautic responds with anything else.
