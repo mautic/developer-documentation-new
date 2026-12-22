@@ -37,6 +37,8 @@ A column can sort in two ways:
 * Set ``sortable`` to ``true`` to sort the rendered rows in the browser. Selecting the header cycles through ascending, descending, and the original order. The sort compares the cells' text in the browser's language and ignores differences in case and accents. It compares each run of digits by its value, so ``9`` sorts before ``10``, but it doesn't read minus signs or decimal and thousands separators. For example, ``1,200`` sorts before ``950``. Give such cells a ``sortValue`` that sorts correctly as text.
 * Set ``sortHref`` to a URL that returns the list sorted on the server, as Mautic's list views do. Mautic loads the response into the element that the ``target`` option names, ``.page-list`` by default. Set ``sort`` to ``asc`` or ``desc`` on the column that the server sorted the list by, so the header shows the current direction.
 
+  To sort the way Mautic's own list headers do, also set ``serverSort``. Give it the list's name in ``list`` and the column to order by in ``field``, as the Segments list does with ``{ field: 'l.name', list: 'lead.list' }``. Selecting the header then calls ``Mautic.reorderTableData()``. It sends the list name and the order to the current URL with its query string. Mautic then loads the first set of results in the new order. When the reader holds a modifier key, the browser follows the ``sortHref`` link instead, for example to open it in a new tab.
+
 Selecting rows and running batch actions
 ========================================
 
@@ -211,6 +213,10 @@ Each entry in ``columns`` accepts these keys. You must set ``key`` and ``label``
       - string
       - None
       - A URL that loads the list sorted by this column. The header becomes a link that Mautic loads through AJAX. When you set it, the template ignores ``sortable``.
+    * - ``serverSort``
+      - map
+      - None
+      - The list's name in ``list`` and the column to order by in ``field``. With ``sortHref``, selecting the header sorts the list through ``Mautic.reorderTableData()`` instead of loading ``sortHref``.
     * - ``sort``
       - string
       - None
@@ -271,6 +277,10 @@ Each entry in ``rows`` accepts these keys. All of them are optional.
       - map
       - None
       - Extra HTML attributes for the row's selection input. Set an attribute to ``false`` to leave it out.
+    * - ``selectionLabel``
+      - string
+      - None
+      - The row's name for screen readers, such as the record's name. The selection input's label becomes 'Select' followed by it. Without it, the label is 'Select row'.
     * - ``className``
       - string
       - None
