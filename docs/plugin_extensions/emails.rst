@@ -50,7 +50,7 @@ The send path receives a ``Mautic\EmailBundle\Event\EmailSendEvent``. The displa
 
 .. note::
 
-   Since Mautic 8.0, the build, send, and display events dispatch by class name - see :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`. Key ``getSubscribedEvents()`` on ``EmailOnBuildEvent::class``, ``EmailSendEvent::class``, or ``EmailDisplayEvent::class``.
+   Since Mautic 8.0, the build, send, and display events dispatch by class name - see :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>`. Key ``getSubscribedEvents()`` on ``EmailOnBuildEvent::class``, ``EmailSendEvent::class``, or ``EmailDisplayEvent::class``. The ``EmailEvents::EMAIL_ON_SEND`` constant still exists, but Mautic doesn't dispatch the send event under that name, so a subscriber keyed on it never runs.
 
    For the ``EmailEvents`` constants that Mautic 8 removes, see :xref:`UPGRADE_GUIDE_8`.
 
