@@ -255,7 +255,8 @@ List assets
                "extension": "pdf",
                "mime": "application/pdf",
                "size": 269128,
-               "downloadUrl": "https://example.com/asset/1:whitepaper"
+               "downloadUrl": "https://example.com/asset/1:whitepaper",
+               "trackDownloads": true
            }
        ]
    }
@@ -318,6 +319,8 @@ Create a new Asset. There are 2 options: local or remote Asset.
 
 **POST Parameters**
 
+.. vale off
+
 .. list-table::
    :header-rows: 1
 
@@ -335,7 +338,9 @@ Create a new Asset. There are 2 options: local or remote Asset.
      - Either URL for remote file or filename for local file
    * - ``trackDownloads``
      - boolean
-     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. When **Anonymize IP** is on, Mautic doesn't match the visitor's IP address against the excluded IP addresses. It can then link downloads from them. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, the new Asset gets the value of the global download tracking setting in the Tracking settings.
+     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. When **Anonymize IP** is on, Mautic doesn't match the visitor's IP address against the excluded IP addresses. It can then link downloads from them. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, the new Asset gets the value of the **Track asset downloads** setting in **Tracking Settings**.
+
+.. vale on
 
 
 **Response**
@@ -369,7 +374,7 @@ Edit Asset
 
 Edit a new Asset. This supports PUT or PATCH depending on the desired behavior.
 
-**PUT** creates a Asset if the given ID doesn't exist and clears all the Asset information, adding the information from the request.
+**PUT** creates an Asset if the given ID doesn't exist. If the Asset exists, **PUT** clears the Asset information and adds the information from the request. ``trackDownloads`` is an exception. If you leave it out, the Asset keeps its current value.
 **PATCH** fails if the Asset with the given ID doesn't exist and updates the Asset field values with the values from the request.
 
 .. vale off
@@ -388,6 +393,8 @@ To edit a Asset and create a new one if the Asset isn't found:
 
 **POST Parameters**
 
+.. vale off
+
 .. list-table::
    :header-rows: 1
 
@@ -405,7 +412,9 @@ To edit a Asset and create a new one if the Asset isn't found:
      - Either URL for remote file or filename for local file
    * - ``trackDownloads``
      - boolean
-     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. When **Anonymize IP** is on, Mautic doesn't match the visitor's IP address against the excluded IP addresses. It can then link downloads from them. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, ``PATCH`` and a ``PUT`` that edits an existing Asset keep its current value. When ``PUT`` creates an Asset and you leave it out, the new Asset gets the value of the global download tracking setting in the Tracking settings.
+     - Optional. With ``1``, Mautic links downloads of the Asset to Contacts when it can track the download request. It doesn't link downloads from bots, from excluded IP addresses, or from requests that send a ``DNT: 1`` or ``Sec-GPC: 1`` header. When **Anonymize IP** is on, Mautic doesn't match the visitor's IP address against the excluded IP addresses. It can then link downloads from them. With ``0``, Mautic doesn't link downloads to Contacts. When you leave it out, ``PATCH`` and a ``PUT`` that edits an existing Asset keep its current value. When ``PUT`` creates an Asset and you leave it out, the new Asset gets the value of the **Track asset downloads** setting in **Tracking Settings**.
+
+.. vale on
 
 
 **Response**
