@@ -95,7 +95,7 @@ These options apply to the whole group of checkboxes. All of them are optional.
     * - ``size``
       - string
       - ``md``
-      - The pill height when ``variant`` is ``chip``. Use ``xs`` for 1.5rem, ``sm`` for 2rem, ``md`` for 2.5rem, or ``lg`` for 3rem. The ``xs`` size also uses a smaller checkbox and text. Any size other than ``md`` adds the matching class to each checkbox, such as ``form-check--chip-sm``. The template uses ``md`` for other values and ignores this option unless ``variant`` is ``chip``.
+      - The pill height when ``variant`` is ``chip``. Use ``xs`` for 1.5rem, ``sm`` for 2rem, ``md`` for 2.5rem, or ``lg`` for 3rem. The ``xs`` size also uses a smaller checkbox and text. The ``xs``, ``sm``, and ``lg`` sizes each add a class to each checkbox, such as ``form-check--chip-sm``. The template uses ``md`` for any other value. It ignores this option unless ``variant`` is ``chip``.
     * - ``required``
       - boolean
       - ``false``
