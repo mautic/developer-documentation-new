@@ -1,14 +1,34 @@
 Model factory
 #############
 
-.. vale off
+Use ``Mautic\CoreBundle\Factory\ModelFactory`` when you don't know which model a service needs until runtime. For example, the Channel and Channel ID might live in the database, and your code has to look up the Channel entity. Inject the factory into your service:
 
-.. note::
+.. code-block:: php
 
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
+    <?php
 
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
+    use Mautic\CoreBundle\Factory\ModelFactory;
 
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+    final class ExampleService
+    {
+        public function __construct(private ModelFactory $modelFactory)
+        {
+        }
 
-.. vale on
+        public function describeChannelEntity(string $channel, int $channelId): void
+        {
+            if ($this->modelFactory->hasModel($channel)) {
+                $model = $this->modelFactory->getModel($channel);
+
+                if ($entity = $model->getEntity($channelId)) {
+                    echo $entity->getName();
+                }
+            }
+        }
+    }
+
+The factory exposes two methods: ``hasModel(string $modelNameKey)`` checks whether a model exists, and ``getModel(string $modelNameKey)`` returns it. Both take the same key format as the controller ``getModel()`` helper - so ``email`` resolves to ``Mautic\EmailBundle\Model\EmailModel``.
+
+.. tip::
+
+   When you know the model at build time, inject the model class directly instead of resolving it through the factory.
