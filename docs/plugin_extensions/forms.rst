@@ -11,12 +11,8 @@ Forms
 
    Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
 
-.. vale on
-
 You can extend Forms by listening to the ``\Mautic\FormBundle\Event\FormBuilderEvent`` event. Read more about :doc:`listeners and subscribers</plugins/event_listeners>`.
 At the bottom of this document, you can find code examples to make it easier to get started.
-
-.. vale off
 
 Form Fields
 ***********
