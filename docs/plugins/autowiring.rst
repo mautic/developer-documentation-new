@@ -157,7 +157,7 @@ You can skip the step of creating aliases, delete all services definitions from 
 Use interfaces over implementation
 ==================================
 
-Symfony complains if you use for example ``Http\Adapter\Guzzle7\Client`` as a dependency in your service instead of its interface ``Psr\Http\Client\ClientInterface``. Don't worry, it tells you exactly that in the error message.
+Symfony complains if you use for example ``Symfony\Component\HttpClient\CurlHttpClient`` as a dependency in your service instead of its interface ``Symfony\Contracts\HttpClient\HttpClientInterface``. Don't worry, it tells you exactly that in the error message.
 
 Special cases
 =============
