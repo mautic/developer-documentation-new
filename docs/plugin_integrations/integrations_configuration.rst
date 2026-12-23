@@ -228,13 +228,55 @@ For example, if the Integration syncs with Mautic Contacts, ``getSupportedFeatur
 .. vale off
 
 PushContactInterface
-====================
+--------------------
 
 .. vale on
 
-The **Push Contact to Integration** action in Campaigns, Forms, and Point Triggers sends a single Contact to an Integration when the action runs. To make your Integration available in that action, implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\PushContactInterface`` and return ``ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD`` from ``getSupportedFeatures()``. The action lists the Integration once an administrator enables that feature in the Integration's settings.
+.. vale off
 
-Mautic pushes a Contact only when an administrator has enabled the Integration. It calls ``pushContact()`` on the Integration that ``IntegrationsHelper`` loads, so ``getIntegrationConfiguration()->getApiKeys()`` returns the decrypted API keys. To signal that a push failed, throw ``\Mautic\IntegrationsBundle\Exception\PushContactException``. Mautic shows the exception's message as the action's error, such as the reason on a failed Campaign event.
+The **Push contact to integration** action in Campaigns, Forms, and Point Triggers sends a single Contact to an Integration when the action runs.
+
+.. vale on
+
+To make your Integration available in that action, implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\PushContactInterface`` on your Integration class. In your ``ConfigSupport`` class, return ``ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD`` from ``getSupportedFeatures()``. The action lists the Integration after an administrator enables both the Integration and this feature.
+
+.. code-block:: PHP
+
+    <?php
+    public function getSupportedFeatures(): array
+    {
+        return [
+            ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD => 'mautic.integration.form.feature.push_lead',
+        ];
+    }
+
+The action only finds an Integration that has a public service ID of ``mautic.integration.<name>``, where ``<name>`` is the Integration name in lowercase. Place the class in the ``Integration`` directory of your Plugin, and name the file after the value that ``getName()`` returns, followed by ``Integration.php``. For example, use ``Integration/HelloWorldIntegration.php`` for the name ``HelloWorld``. Add the service ID as an alias in ``Config/services.php``. Your Plugin also needs a ``DependencyInjection`` extension class that loads this file, as :doc:`/plugins/autowiring` describes.
+
+.. code-block:: PHP
+
+    <?php
+    // plugins/HelloWorldBundle/Config/services.php
+
+    declare(strict_types=1);
+
+    use Mautic\CoreBundle\DependencyInjection\MauticCoreExtension;
+    use MauticPlugin\HelloWorldBundle\Integration\HelloWorldIntegration;
+    use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+    return function (ContainerConfigurator $configurator): void {
+        $services = $configurator->services()
+            ->defaults()
+            ->autowire()
+            ->autoconfigure()
+            ->public();
+
+        $services->load('MauticPlugin\\HelloWorldBundle\\', '../')
+            ->exclude('../{'.implode(',', MauticCoreExtension::DEFAULT_EXCLUDES).'}');
+
+        $services->alias('mautic.integration.helloworld', HelloWorldIntegration::class);
+    };
+
+Mautic pushes a Contact only when an administrator has enabled the Integration. It calls ``pushContact()`` on the Integration that ``IntegrationsHelper`` loads, so ``getIntegrationConfiguration()->getApiKeys()`` returns the decrypted API keys. To signal that a push failed, throw ``\Mautic\IntegrationsBundle\Exception\PushContactException``. In Campaigns, Mautic records the exception's message as the reason on the failed event. Form and Point Trigger actions don't show the message.
 
 .. php:interface:: \Mautic\IntegrationsBundle\Integration\Interfaces\PushContactInterface
 
@@ -253,24 +295,89 @@ Mautic pushes a Contact only when an administrator has enabled the Integration. 
 
 .. vale on
 
+The following Integration class implements the interface. ``HelloWorldClient`` stands for your own client for the third-party service's API, and ``HelloWorldPushType`` is the Form type for the action's settings.
+
 .. code-block:: PHP
 
     <?php
+    // plugins/HelloWorldBundle/Integration/HelloWorldIntegration.php
+
+    declare(strict_types=1);
+
+    namespace MauticPlugin\HelloWorldBundle\Integration;
+
     use Mautic\IntegrationsBundle\Exception\PushContactException;
+    use Mautic\IntegrationsBundle\Integration\BasicIntegration;
+    use Mautic\IntegrationsBundle\Integration\Interfaces\BasicInterface;
+    use Mautic\IntegrationsBundle\Integration\Interfaces\PushContactInterface;
     use Mautic\LeadBundle\Entity\Lead;
+    use MauticPlugin\HelloWorldBundle\Client\HelloWorldClient;
+    use MauticPlugin\HelloWorldBundle\Form\Type\HelloWorldPushType;
 
-    public function getPushContactConfigFormName(): string
+    class HelloWorldIntegration extends BasicIntegration implements BasicInterface, PushContactInterface
     {
-        return HelloWorldPushType::class;
-    }
+        public const string NAME = 'HelloWorld';
 
-    public function pushContact(Lead $contact, array $config): void
-    {
-        if (!$contact->getEmail()) {
-            throw new PushContactException('The Contact has no Email address.');
+        public function __construct(private readonly HelloWorldClient $client)
+        {
         }
 
-        $this->client->addContact($config['list'], $contact->getEmail());
+        public function getName(): string
+        {
+            return self::NAME;
+        }
+
+        public function getDisplayName(): string
+        {
+            return 'Hello World';
+        }
+
+        public function getIcon(): string
+        {
+            return 'plugins/HelloWorldBundle/Assets/img/helloworld.png';
+        }
+
+        public function getPushContactConfigFormName(): string
+        {
+            return HelloWorldPushType::class;
+        }
+
+        public function pushContact(Lead $contact, array $config): void
+        {
+            if (empty($config['list'])) {
+                throw new PushContactException('Select a list for this action.');
+            }
+
+            if (!$contact->getEmail()) {
+                throw new PushContactException('The Contact has no Email address.');
+            }
+
+            $this->client->addContact($config['list'], $contact->getEmail());
+        }
+    }
+
+.. code-block:: PHP
+
+    <?php
+    // plugins/HelloWorldBundle/Form/Type/HelloWorldPushType.php
+
+    declare(strict_types=1);
+
+    namespace MauticPlugin\HelloWorldBundle\Form\Type;
+
+    use Symfony\Component\Form\AbstractType;
+    use Symfony\Component\Form\Extension\Core\Type\TextType;
+    use Symfony\Component\Form\FormBuilderInterface;
+
+    class HelloWorldPushType extends AbstractType
+    {
+        public function buildForm(FormBuilderInterface $builder, array $options): void
+        {
+            $builder->add('list', TextType::class, [
+                'label' => 'List ID',
+                'attr'  => ['class' => 'form-control'],
+            ]);
+        }
     }
 
 .. vale off
