@@ -20,7 +20,7 @@ Listening for Channel features
 
 .. vale on
 
-You can find several events through the ``ChannelEvents`` class.
+To register a Channel and its features, listen to the ``Mautic\ChannelBundle\Event\ChannelEvent`` event.
 
 .. code-block:: php
 

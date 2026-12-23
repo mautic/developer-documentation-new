@@ -11,12 +11,8 @@ Forms
 
    Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
 
-.. vale on
-
-You can extend Forms by listening to the ``\Mautic\FormBundle\FormEvents::FORM_ON_BUILD`` event. Read more about :doc:`listeners and subscribers</plugins/event_listeners>`.
+You can extend Forms by listening to the ``\Mautic\FormBundle\Event\FormBuilderEvent`` event. Read more about :doc:`listeners and subscribers</plugins/event_listeners>`.
 At the bottom of this document, you can find code examples to make it easier to get started.
-
-.. vale off
 
 Form Fields
 ***********
@@ -194,7 +190,7 @@ Example code
         static public function getSubscribedEvents()
         {
             return [
-                FormEvents::FORM_ON_BUILD                         => ['onFormBuilder', 0],
+                FormBuilderEvent::class                           => ['onFormBuilder', 0],
                 // Generic validation function that runs on ALL field types
                 FormEvents::ON_FORM_VALIDATE                      => ['onFormValidate', 0],
                 HelloWorldEvents::ON_FORM_SUBMISSION              => ['onFormSubmission', 0],
