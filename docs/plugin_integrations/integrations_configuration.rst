@@ -238,19 +238,42 @@ The **Push contact to integration** action in Campaigns, Forms, and Point Trigge
 
 .. vale on
 
-To make your Integration available in that action, implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\PushContactInterface`` on your Integration class. In your ``ConfigSupport`` class, return ``ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD`` from ``getSupportedFeatures()``. The action lists the Integration after an administrator enables both the Integration and this feature.
+To make your Integration available in that action, implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\PushContactInterface`` on your Integration class. In your ``ConfigSupport`` class, implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\ConfigFormFeaturesInterface`` and return ``ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD`` from ``getSupportedFeatures()``. The action lists the Integration after an administrator enables both the Integration and this feature. If your Integration needs API keys, also implement ``ConfigFormAuthInterface``.
 
 .. code-block:: PHP
 
     <?php
-    public function getSupportedFeatures(): array
+    // plugins/HelloWorldBundle/Integration/Support/ConfigSupport.php
+
+    declare(strict_types=1);
+
+    namespace MauticPlugin\HelloWorldBundle\Integration\Support;
+
+    use Mautic\IntegrationsBundle\Integration\Interfaces\ConfigFormFeaturesInterface;
+    use Mautic\IntegrationsBundle\Integration\Interfaces\ConfigFormInterface;
+    use MauticPlugin\HelloWorldBundle\Integration\HelloWorldIntegration;
+
+    class ConfigSupport extends HelloWorldIntegration implements ConfigFormInterface, ConfigFormFeaturesInterface
     {
-        return [
-            ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD => 'mautic.integration.form.feature.push_lead',
-        ];
+        public function getConfigFormName(): ?string
+        {
+            return null;
+        }
+
+        public function getConfigFormContentTemplate(): ?string
+        {
+            return null;
+        }
+
+        public function getSupportedFeatures(): array
+        {
+            return [
+                ConfigFormFeaturesInterface::FEATURE_PUSH_LEAD => 'mautic.integration.form.feature.push_lead',
+            ];
+        }
     }
 
-The action only finds an Integration that has a public service ID of ``mautic.integration.<name>``, where ``<name>`` is the Integration name in lowercase. Place the class in the ``Integration`` directory of your Plugin, and name the file after the value that ``getName()`` returns, followed by ``Integration.php``. For example, use ``Integration/HelloWorldIntegration.php`` for the name ``HelloWorld``. Add the service ID as an alias in ``Config/services.php``. Your Plugin also needs a ``DependencyInjection`` extension class that loads this file, as :doc:`/plugins/autowiring` describes.
+The action only finds an Integration that has a public service ID of ``mautic.integration.<name>``, where ``<name>`` is the Integration name in lowercase. Place your Integration class in the ``Integration`` directory of your Plugin, and name the file after the value that ``getName()`` returns, followed by ``Integration.php``. For example, use ``Integration/HelloWorldIntegration.php`` for the name ``HelloWorld``. Add the service ID as an alias in ``Config/services.php``. Your Plugin also needs a ``DependencyInjection`` extension class that loads this file, as :doc:`/plugins/autowiring` describes.
 
 .. code-block:: PHP
 
