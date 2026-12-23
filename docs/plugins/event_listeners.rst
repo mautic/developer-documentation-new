@@ -126,7 +126,7 @@ Mautic 8: class-name event dispatch
 
 Since Mautic 8, CoreBundle dispatches selected events by the event object, following the Symfony 4.3+ convention, so you subscribe on ``EventClass::class`` instead of the ``CoreEvents`` string constant.
 
-A subscriber still keyed on the old constant or the raw string silently receives nothing - no error, no log entry.
+A subscriber still keyed on the raw string silently receives nothing - no error, no log entry.
 
 To find the name Mautic dispatches an event under, and to confirm a re-key, run ``bin/console debug:event-dispatcher``, optionally passing the event class:
 
