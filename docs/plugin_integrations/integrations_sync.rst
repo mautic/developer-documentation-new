@@ -38,29 +38,19 @@ Registering the Integration for the Sync Engine
 
 .. vale on
 
-To tell the IntegrationsBundle that this Integration provides a syncing feature, tag the Integration or support class with ``mautic.sync_integration`` in the Plugin's ``app/config.php``.
+To tell the IntegrationsBundle that this Integration provides a syncing feature, tag the Integration or support class with ``mautic.sync_integration``. Mautic's autoconfiguration doesn't add this tag, so add it in the Plugin's ``Config/services.php``, after the ``$services->load()`` call that :ref:`registers the Integration <plugin_integrations/integrations:Registering the Integration>`.
 
 .. code-block:: php
 
     <?php
-    return [
-        // ...
-        'services' => [
-            // ...
-            'integrations' => [
-                // ...
-                'helloworld.integration.sync' => [
-                    'class' => \MauticPlugin\HelloWorldBundle\Integration\Support\SyncSupport::class,
-                    'tags'  => [
-                        'mautic.sync_integration',
-                    ],
-                ],
-                // ...
-            ],
-            // ...
-        ],
-        // ...
-    ];
+    // plugins/HelloWorldBundle/Config/services.php
+
+    use MauticPlugin\HelloWorldBundle\Integration\Support\SyncSupport;
+
+    // ... inside the configurator closure, after $services->load()
+
+    $services->set(SyncSupport::class)
+        ->tag('mautic.sync_integration');
 
 The ``SyncSupport`` class must implement::
 

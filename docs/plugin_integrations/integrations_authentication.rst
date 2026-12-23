@@ -32,30 +32,19 @@ Register the Integration for Authentication
 
 .. vale on
 
-If the Integration requires the User to authenticate through the web (OAuth2 three legged), the Integration needs to tag a service with ``mautic.auth_integration`` to handle the authentication process like redirecting to login, request the access token, and so forth.
+If the Integration requires the User to authenticate through the web - OAuth2 three-legged - tag a service with ``mautic.authentication_integration``. This service handles the authentication process, such as redirecting to login and requesting the access token. Mautic's autoconfiguration doesn't add this tag, so add it in the Plugin's ``Config/services.php``, after the ``$services->load()`` call that :ref:`registers the Integration <plugin_integrations/integrations:Registering the Integration>`.
 
 .. code-block:: php
 
     <?php
-    return [
-        // ...
-        'services' => [
-            // ...
-            'integrations' => [
-                // ...
-                'helloworld.integration.authentication' => [
-                    'class' => \MauticPlugin\HelloWorldBundle\Integration\Support\AuthSupport::class,
-                    'tags'  => [
-                        'mautic.auth_integration',
-                    ],
-                ],
-                // ...
-            ],
-            // ...
-        ],
-        // ...
-    ];
+    // plugins/HelloWorldBundle/Config/services.php
 
+    use MauticPlugin\HelloWorldBundle\Integration\Support\AuthSupport;
+
+    // ... inside the configurator closure, after $services->load()
+
+    $services->set(AuthSupport::class)
+        ->tag('mautic.authentication_integration');
 
 This service needs to implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\AuthenticationInterface``.
 

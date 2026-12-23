@@ -26,28 +26,31 @@ Registering the Integration
 
 All Integrations, whether using the config, auth, or sync interfaces, must have a class that registers itself with Mautic. The Integration should list on the ``/s/plugins`` UI route.
 
-In the Plugin's ``Config/config.php``, register the Integration using the tag ``mautic.basic_integration``.
+Register the Integration class as a service in the Plugin's ``Config/services.php``, with ``autowire()`` and ``autoconfigure()`` turned on. Because the class implements ``BasicInterface``, autoconfiguration tags it with ``mautic.basic_integration``. Add an alias with the service ID ``mautic.integration.<name>``, where ``<name>`` is the Integration name in lowercase. Mautic loads the Integration for the Plugins list by this ID. Your Plugin also needs a ``DependencyInjection`` extension class that loads this file, as :doc:`/plugins/autowiring` describes.
 
 .. code-block:: php
 
     <?php
-    return [
-        // ...
-        'services' => [
-            // ...
-            'integrations' => [
-                'helloworld.integration' => [
-                    'class' => \MauticPlugin\HelloWorldBundle\Integration\HelloWorldIntegration::class,
-                    'tags'  => [
-                        'mautic.basic_integration',
-                    ],
-                ],
-                // ...
-            ],
-            // ...
-        ],
-        // ...
-    ];
+    // plugins/HelloWorldBundle/Config/services.php
+
+    declare(strict_types=1);
+
+    use Mautic\CoreBundle\DependencyInjection\MauticCoreExtension;
+    use MauticPlugin\HelloWorldBundle\Integration\HelloWorldIntegration;
+    use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+    return function (ContainerConfigurator $configurator): void {
+        $services = $configurator->services()
+            ->defaults()
+            ->autowire()
+            ->autoconfigure()
+            ->public();
+
+        $services->load('MauticPlugin\\HelloWorldBundle\\', '../')
+            ->exclude('../{'.implode(',', MauticCoreExtension::DEFAULT_EXCLUDES).'}');
+
+        $services->alias('mautic.integration.helloworld', HelloWorldIntegration::class);
+    };
 
 The ``HelloWorldIntegration`` needs to implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\IntegrationInterface`` and ``\Mautic\IntegrationsBundle\Integration\Interfaces\BasicInterface`` interfaces. Most use cases can simply extend the ``\Mautic\IntegrationsBundle\Integration\BasicIntegration`` abstract class.
 
