@@ -139,6 +139,8 @@ When a Contact clicks a tracked link, Mautic's redirect handler can replace Cont
 
 The ``Mautic\PageBundle\Event\UrlTokenReplaceEvent`` event dispatches during the redirect process. Use it to customize or extend URL token replacement logic. By default, Mautic's built-in subscriber handles standard Contact field tokens like ``{contactfield=email}`` or ``{contactfield=firstname}``.
 
+Mautic doesn't dispatch the event for a Contact who turned off tracking in the Preference Center. For that Contact, each Contact field token in the URL resolves to its default value. A token without a default resolves to an empty string. No Contact data goes to the destination site.
+
 Use cases for this event include:
 
 * Adding custom token types beyond Contact fields
