@@ -299,12 +299,12 @@ Manipulating permissions before saving
 
     /**
       * @param array $permissions     Plugin specific permissions
-      * @param       $allPermissions  All role permissions
+      * @param array $allPermissions  All role permissions
       * @param bool  $isSecondRound   Is round two after permissions have been updated by all permission classes 
       *
       * @return bool Return true if a second round is required; default false
       */
-    public function analyzePermissions(array &$permissions, $allPermissions, $isSecondRound = false)
+    public function analyzePermissions(array &$permissions, array $allPermissions, bool $isSecondRound = false): bool
     {
         foreach ($permissions as $level => &$perms) {
             foreach ($perms as $perm) {
