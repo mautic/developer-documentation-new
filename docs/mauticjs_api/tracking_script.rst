@@ -218,12 +218,12 @@ Client-side runtime globals
 
 .. vale on
 
-The split scripts expose a small set of client-side global variables and an event so that code can detect which layers have loaded:
+The split scripts expose a small set of client-side global variables and two events so that code can detect which layers have loaded:
 
 * ``MauticJS.runtimeReady`` - set to ``true`` once the runtime bootstrap has loaded. Tracking code guards on it before running.
 * ``MauticJS.trackingEnabled`` - ``false`` in the essential or runtime build and ``true`` once the tracking layer loads.
 * ``MauticJS.requestWithCredentials`` - ``false`` by default in the essential or runtime build and ``true`` once tracking loads.
-* ``mautic:tracking-enabled`` - an event that the tracking layer dispatches on ``document`` once after it initializes, from both ``/mautic-tracking.js`` and ``/mtc.js``. Listen for it to start browser-side code that must wait until tracking runs, for example after consent. Focus Items listen for it to start their own tracking. The event may fire before your code runs, so read ``MauticJS.trackingEnabled`` first and add the listener only when it's not ``true`` yet.
+* ``mautic:tracking-enabled`` - an event that the tracking layer dispatches on ``document`` once after it initializes, from both ``/mautic-tracking.js`` and ``/mtc.js``. Listen for it to start browser-side code that must wait until tracking runs, for example after consent. Focus Items listen for it to start their own tracking. The event might fire before your code runs. If ``MauticJS.trackingEnabled`` is already ``true``, run your code right away. If not, add a listener for the event.
 * ``mauticEssentialReady`` - a convention event, not something the generated runtime emits on its own. The authoritative readiness flag is ``MauticJS.runtimeReady``; the consent-managed essential loader snippet - the copy-paste snippet that loads ``/mautic-essential.js`` - dispatches ``mauticEssentialReady`` once ``MauticJS.runtimeReady === true`` by calling ``MauticJS.dispatchEvent('mauticEssentialReady')``. That helper builds a native ``CustomEvent`` and dispatches it on ``document``, so browser-side code following the split-script loader pattern can rely on it as a readiness hook and listen with ``document.addEventListener('mauticEssentialReady', ...)``.
 
 Because the essential script may have finished loading before your code runs - in which case the event has already fired and a late listener would never run - guard on ``MauticJS.runtimeReady`` first and run immediately when it's already ``true``, falling back to the listener only when the runtime isn't ready yet. The shipped tracking add-on snippet follows this same dual path. This handles both cases safely:
@@ -241,6 +241,21 @@ Because the essential script may have finished loading before your code runs - i
    }
 
 The ``mauticEssentialReady`` event comes only from the shipped consent-managed loader snippet, not from ``/mautic-essential.js`` itself. If you use a custom loader instead, run your code from your own script tag's ``load`` or ``onload`` callback once ``MauticJS.runtimeReady === true``, or dispatch an equivalent event yourself.
+
+To run code after tracking starts, use the following example. The ``window.MauticJS`` condition prevents an error when no Mautic script has loaded yet.
+
+.. code-block:: js
+
+   function startAfterTracking() {
+       // tracking is enabled - run your code here
+       MauticJS.log('tracking enabled');
+   }
+
+   if (window.MauticJS && window.MauticJS.trackingEnabled === true) {
+       startAfterTracking();
+   } else {
+       document.addEventListener('mautic:tracking-enabled', startAfterTracking);
+   }
 
 
 Hooking into the tracking process and returning custom responses
