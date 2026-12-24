@@ -30,29 +30,7 @@ Register the Integration for Configuration
 
 .. vale on
 
-To tell the IntegrationsBundle that this Integration has configuration options, tag the Integration or support class with ``mautic.config_integration`` in the Plugin's ``app/config.php``.
-
-.. code-block:: php
-
-    <?php
-    return [
-        // ...
-        'services' => [
-            // ...
-            'integrations' => [
-                // ...
-                'helloworld.integration.configuration' => [
-                    'class' => \MauticPlugin\HelloWorldBundle\Integration\Support\ConfigSupport::class,
-                    'tags'  => [
-                        'mautic.config_integration',
-                    ],
-                ],
-                // ...
-            ],
-            // ...
-        ],
-        // ...
-    ];
+To tell the IntegrationsBundle that this Integration has configuration options, implement ``ConfigFormInterface`` in the Integration or support class. Mautic's autoconfiguration tags any service that implements this interface with ``mautic.config_integration``, so the ``$services->load()`` call that :ref:`registers the Integration <plugin_integrations/integrations:Registering the Integration>` also registers the ``ConfigSupport`` class.
 
 The ``ConfigSupport`` class must implement ``\Mautic\IntegrationsBundle\Integration\Interfaces\ConfigFormInterface``.
 

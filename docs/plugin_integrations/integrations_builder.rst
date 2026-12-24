@@ -32,30 +32,7 @@ Register the Integration as a Builder
 
 .. vale on
 
-To tell the IntegrationsBundle that this Integration has configuration options, tag the Integration or support class with ``mautic.config_integration`` in the Plugin's ``app/config.php``.
-
-.. code-block:: php
-
-    <?php
-    return [
-        // ...
-        'services' => [
-            // ...
-            'integrations' => [
-                // ...
-                'helloworld.integration.builder' => [
-                    'class' => \MauticPlugin\HelloWorldBundle\Integration\Support\BuilderSupport::class,
-                    'tags'  => [
-                        'mautic.builder_integration',
-                    ],
-                ],
-                // ...
-            ],
-            // ...
-        ],
-        // ...
-    ];
-
+To tell the IntegrationsBundle that this Integration provides a builder, implement ``BuilderInterface`` in the Integration or support class. Mautic's autoconfiguration tags any service that implements this interface with ``mautic.builder_integration``, so the ``$services->load()`` call that :ref:`registers the Integration <plugin_integrations/integrations:Registering the Integration>` also registers the ``BuilderSupport`` class.
 
 The ``BuilderSupport`` class must implement::
 
