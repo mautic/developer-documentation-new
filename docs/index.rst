@@ -82,8 +82,7 @@ There are several ways to support Mautic other than contributing with code.
    design/flash_messages
    design/quick_filters
    design/retrieving_system_information
-   Bootstrap spacing utilities <https://getbootstrap.com/docs/5.3/utilities/spacing/>
-   Bootstrap flex utilities <https://getbootstrap.com/docs/5.3/utilities/flex/>
+   design/utilities
 
 .. toctree::
    :maxdepth: 2
