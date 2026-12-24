@@ -26,7 +26,7 @@ Registering the Integration
 
 All Integrations, whether using the config, auth, or sync interfaces, must have a class that registers itself with Mautic. The Integration should list on the ``/s/plugins`` UI route.
 
-Register the Integration class as a service in the Plugin's ``Config/services.php``, with ``autowire()`` and ``autoconfigure()`` turned on. Because the class implements ``BasicInterface``, autoconfiguration tags it with ``mautic.basic_integration``. Add an alias with the service ID ``mautic.integration.<name>``, where ``<name>`` is the Integration name in lowercase. Mautic loads the Integration for the Plugins list by this ID. Your Plugin also needs a ``DependencyInjection`` extension class that loads this file, as :doc:`/plugins/autowiring` describes.
+Register the Integration class as a service in the Plugin's ``Config/services.php``, with ``autowire()`` and ``autoconfigure()`` turned on. Because the class implements ``BasicInterface``, autoconfiguration tags it with ``mautic.basic_integration``. Add an alias with the service ID ``mautic.integration.<name>``, where ``<name>`` is the Integration name in lowercase. Mautic loads the Integration for the Plugins list by this ID. Your Plugin also needs a ``DependencyInjection`` extension class that loads this file, as :ref:`Plugins/Autowiring:Autowiring` describes.
 
 .. code-block:: php
 
