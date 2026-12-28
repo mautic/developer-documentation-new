@@ -324,3 +324,58 @@ Mautic dispatches the ``ReportGraphEvent`` event to generate graphs for a Report
 * Use the ``LineChart`` and ``ChartQuery`` classes to generate and render graph data.
 
 For supported chart types and options, refer to the ``ChartQuery`` and ``LineChart`` helper classes - located in the :xref:`Mautic CoreBundle Chart Helpers` namespace.
+Modifying Report data
+=====================
+
+Mautic dispatches ``\Mautic\ReportBundle\Event\ReportDataEvent`` after it loads a Report's table data and before it displays or exports it. Use this event to change the rows, for example to format values or to remove personal data. Subscribe with ``ReportDataEvent::class``. The event provides these methods:
+
+* ``checkContext()`` - checks whether the Report uses your Plugin's context.
+* ``getData()`` - returns the rows as an array of associative arrays, keyed by column alias.
+* ``setData()`` - replaces the rows that Mautic displays or exports.
+* ``getOptions()`` - returns the options Mautic used to load the data, with keys such as ``columns``, ``dateFrom``, ``dateTo``, and ``isExport``.
+* ``getTotalResults()`` - returns the total number of rows in the Report.
+
+The ``isExport`` option is ``true`` when Mautic loads the data for a CSV, Excel, or HTML export, or for a scheduled Report export. It's ``false`` when Mautic displays the Report. Use it to change data only in files that leave Mautic.
+
+.. code-block:: php
+
+   <?php
+   // plugins\HelloWorldBundle\EventListener\ReportDataSubscriber
+
+   declare(strict_types=1);
+
+   namespace MauticPlugin\HelloWorldBundle\EventListener;
+
+   use Mautic\ReportBundle\Event\ReportDataEvent;
+   use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+   final class ReportDataSubscriber implements EventSubscriberInterface
+   {
+      public static function getSubscribedEvents(): array
+      {
+         return [
+               ReportDataEvent::class => ['onReportData', 0],
+         ];
+      }
+
+      public function onReportData(ReportDataEvent $event): void
+      {
+         if (!$event->checkContext('leads') || !$event->getOptions()['isExport']) {
+               return;
+         }
+
+         // Mask Contact email addresses in exported files only
+         $event->setData(array_map(
+               static function (array $row): array {
+                  if (isset($row['email'])) {
+                     $row['email'] = '***';
+                  }
+
+                  return $row;
+               },
+               $event->getData()
+         ));
+      }
+   }
+
+Mautic loads CSV exports and scheduled Reports in batches, so it dispatches the event once for each batch.
