@@ -161,6 +161,56 @@ To add a custom validation, use the ``$event->addValidator($identifier, $paramet
 The listener for the Form event receives a ``Mautic\FormBundle\Event\ValidationEvent`` object.
 Obtain the field with ``$event->getField();``, do the logic to fail a validation, then execute ``$event->failedValidation('I said so.');``.
 
+Form result exports
+*******************
+
+When a User exports a Form's results, Mautic dispatches ``Mautic\FormBundle\Event\FormResultsExportEvent``. Mautic dispatches it for CSV, Excel, and HTML exports, after it loads the results and before it writes the file. Listen to this event to change the exported values, for example to anonymize personal data. The Form's results view keeps showing the stored values.
+
+The event provides these methods:
+
+* ``getForm()`` returns the ``Mautic\FormBundle\Entity\Form`` entity whose results the User exports.
+* ``getResults()`` returns the submission rows as an array.
+* ``setResults(array $results)`` replaces the rows that Mautic writes to the file.
+
+Each row holds the submission's ``id``, ``leadId``, ``dateSubmitted``, ``ipAddress``, and ``referer`` values, and a ``results`` array keyed by Form Field alias. Each entry in ``results`` holds the Form Field's ``label``, ``alias``, and ``type``, and the submitted ``value``.
+
+Mautic builds the file's header row from the Form's fields, not from the rows. Change the ``value`` of an entry rather than removing the entry, so each value stays under its column.
+
+The following listener replaces the values of Email Form Fields in every export:
+
+.. code-block:: php
+
+    <?php
+    // plugins/HelloWorldBundle/EventListener/FormResultsExportListener.php
+
+    declare(strict_types=1);
+
+    namespace MauticPlugin\HelloWorldBundle\EventListener;
+
+    use Mautic\FormBundle\Event\FormResultsExportEvent;
+    use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+    final class FormResultsExportListener
+    {
+        #[AsEventListener(event: FormResultsExportEvent::class)]
+        public function onFormResultsExport(FormResultsExportEvent $event): void
+        {
+            $results = $event->getResults();
+
+            foreach ($results as &$submission) {
+                foreach ($submission['results'] as &$field) {
+                    if ('email' === $field['type']) {
+                        $field['value'] = 'anonymized';
+                    }
+                }
+            }
+
+            $event->setResults($results);
+        }
+    }
+
+Symfony registers an attribute listener only when the Plugin's services use autoconfiguration. Read more about :ref:`attribute listeners <plugins/event_listeners:Attribute listeners>`.
+
 Example code
 ************
 
