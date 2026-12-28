@@ -79,7 +79,9 @@ With tokenized sending, Mautic hands the transport one message for a batch of re
 
 The mail helper exposes tokenized sending through its ``enableQueue()``, ``queue()``, and ``flushQueue()`` functions. When you send the same Email to a batch of Contacts, call ``enableQueue()``. For each recipient, set the Contact with ``setLead()`` and ``setIdHash()``, add the recipient, call ``queue()``, and create the stat with ``createEmailStat()``. Then send the pending messages with ``flushQueue()`` rather than calling ``send()`` for each recipient. Mautic fills Contact field tokens from the Contact and links the stat to it. Without ``setLead()``, ``queue(true)`` throws a ``TypeError`` for an Email entity, as it does for ``send(true)``. Without ``setIdHash()``, the Email has no tracking hash, and ``createEmailStat()`` creates a stat with an empty hash. Without ``createEmailStat()``, Mautic records no stat.
 
-When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mautic\EmailBundle\Mailer\Exception\BatchQueueMaxException``. Catch it, flush the queue, then add the recipient again:
+When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mautic\EmailBundle\Mailer\Exception\BatchQueueMaxException``. Catch it, flush the queue, then add the recipient again.
+
+A batch holds each Email address once. The queue stores each recipient's tokens and tracking data by Email address. If you queue a Contact with an address the batch already holds, that Contact's data replaces the earlier Contact's data. Only the later Contact receives the Email, although both Contacts have a stat. Contacts can share an address when the Email field isn't a unique identifier. To send each of them their own Email, flush the queue before you queue an address the batch already holds. Compare addresses case-insensitively, as Email providers do. The following example flushes the queue when the batch is full and before it queues a repeated address:
 
 .. code-block:: php
 
@@ -106,8 +108,26 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
         return;
     }
 
+    // Send the queued batch, keeping the BCC so later batches still send it
+    $flushBatch = function () use ($mailer, &$failed, &$pending, &$errors): void {
+        $mailer->flushQueue(['To', 'Cc']);
+
+        // 'failures' holds the addresses of a failed flush mixed with other entries, such as integer keys, so keep only the queued addresses
+        $flushErrors = $mailer->getErrors();
+        $failed      = array_merge($failed, array_intersect($pending, $flushErrors['failures'] ?? []));
+        $pending     = [];
+
+        // getErrors() clears the errors, so keep each flush's errors
+        $errors = array_merge_recursive($errors, $flushErrors);
+    };
+
     // Each Contact is an array with at least 'id' and 'email' keys, plus the fields its tokens use
     foreach ($contacts as $contact) {
+        // The batch already holds this address, so send it before queueing the address again
+        if (in_array(strtolower($contact['email']), array_map('strtolower', $pending), true)) {
+            $flushBatch();
+        }
+
         // Set the Contact for tokens, tracking, and the stat; setIdHash() generates a tracking hash
         $mailer->setLead($contact);
         $mailer->setIdHash();
@@ -117,16 +137,8 @@ When the queue reaches the transport's batch limit, ``addTo()`` throws a ``Mauti
         try {
             $added = $mailer->addTo($contact['email'], $name);
         } catch (BatchQueueMaxException) {
-            // Queue full, so flush then try again; keep the BCC so later batches still send it
-            $mailer->flushQueue(['To', 'Cc']);
-
-            // 'failures' holds the addresses of a failed flush mixed with other entries, such as integer keys, so keep only the queued addresses
-            $flushErrors = $mailer->getErrors();
-            $failed      = array_merge($failed, array_intersect($pending, $flushErrors['failures'] ?? []));
-            $pending     = [];
-
-            // getErrors() clears the errors, so keep each flush's errors
-            $errors = array_merge_recursive($errors, $flushErrors);
+            // Queue full, so flush then try again
+            $flushBatch();
 
             $added = $mailer->addTo($contact['email'], $name);
         }
