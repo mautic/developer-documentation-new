@@ -45,3 +45,41 @@ When DDEV finishes and you log in with the credentials listed in the preceding t
 
 .. image:: images/default_dashboard.png
     :alt: Default Mautic Dashboard after a successful install, with widgets showing 'No data found'
+
+Test SAML login
+===============
+
+To test a change to SAML login, run Mautic against a local SAML identity provider in DDEV. The identity provider uses the same SimpleSAMLphp image as Mautic's CI. It's an optional DDEV service, so ``ddev start`` doesn't download or start it.
+
+To turn on SAML login, run:
+
+.. code-block:: bash
+
+    ddev saml on
+
+The command starts the identity provider and adds its SAML settings to ``config/local.php``. Open Mautic in a private browser window. Mautic redirects you to the identity provider, where you log in as one of these test Users:
+
+.. list-table:: SAML test Users
+    :header-rows: 1
+
+    * - Username
+      - Password
+      - What it tests
+    * - ``user1``, ``user2``
+      - ``password``
+      - A new User. Mautic creates the User with the Administrator Role on the first login.
+    * - ``admin``
+      - ``password``
+      - The existing Mautic administrator.
+
+To change the test Users or their attributes, edit ``.ddev/saml/authsources.php``.
+
+If Mautic already uses another SAML identity provider, ``ddev saml on`` stops and changes nothing. To use the local identity provider, first remove the other one in **Configuration > User/Authentication Settings**.
+
+To turn off SAML login, run:
+
+.. code-block:: bash
+
+    ddev saml off
+
+The command removes the SAML settings from ``config/local.php`` and stops the identity provider. You then log in with a Mautic username and password again.
