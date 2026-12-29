@@ -300,6 +300,8 @@ Custom Dynamic Content filters
 
 Dynamic Content filters decide which variant of web Dynamic Content, or of a Dynamic Content block in an Email, a Contact sees. To evaluate a filter that Mautic doesn't evaluate itself, such as a filter your Plugin adds to the filter list with ``LeadListFiltersChoicesEvent``, listen to ``Mautic\LeadBundle\Event\ContactFilterMatchEvent``.
 
+Register the filter with ``LeadListFiltersChoicesEvent::addChoice()`` under your Plugin's own object, not under ``lead``. For web Dynamic Content, Mautic lists only Contact fields, Tags, and Segment membership from the ``lead`` object. It lists filters from other objects for both web and Email Dynamic Content.
+
 Mautic dispatches ``ContactFilterMatchEvent`` for each filter before it evaluates that filter. When a listener calls ``setMatched()``, Mautic uses the result for that filter and combines it with the other filters through their ``and`` and ``or`` glue. ``setMatched()`` also stops propagation, so later listeners don't receive the event for that filter. For a filter your listener doesn't handle, return without calling ``setMatched()``. When no listener sets a result, Mautic evaluates the filter as usual.
 
 In a group of filters joined by ``and``, Mautic stops at the first filter that doesn't match. Your listener doesn't receive the event for the remaining filters in that group.
