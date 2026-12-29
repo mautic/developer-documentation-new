@@ -324,8 +324,13 @@ Mautic dispatches the ``ReportGraphEvent`` event to generate graphs for a Report
 * Use the ``LineChart`` and ``ChartQuery`` classes to generate and render graph data.
 
 For supported chart types and options, refer to the ``ChartQuery`` and ``LineChart`` helper classes - located in the :xref:`Mautic CoreBundle Chart Helpers` namespace.
+
+.. vale off
+
 Modifying Report data
 =====================
+
+.. vale on
 
 Mautic dispatches ``\Mautic\ReportBundle\Event\ReportDataEvent`` after it loads a Report's table data and before it displays or exports it. Use this event to change the rows, for example to format values or to remove personal data. Subscribe with ``ReportDataEvent::class``. The event provides these methods:
 
@@ -335,7 +340,7 @@ Mautic dispatches ``\Mautic\ReportBundle\Event\ReportDataEvent`` after it loads 
 * ``getOptions()`` - returns the options Mautic used to load the data, with keys such as ``columns``, ``dateFrom``, ``dateTo``, and ``isExport``.
 * ``getTotalResults()`` - returns the total number of rows in the Report.
 
-The ``isExport`` option is ``true`` when Mautic loads the data for a CSV, Excel, or HTML export, or for a scheduled Report export. It's ``false`` when Mautic displays the Report. Use it to change data only in files that leave Mautic.
+The ``isExport`` option is ``true`` when Mautic loads the data for a CSV, Excel, or HTML export, or for a scheduled Report export. It's ``false`` when Mautic displays the Report and when the REST API returns it through the :ref:`Get Report endpoint <rest_api/reports:Get report>`. Use it to change data only in exported files.
 
 .. code-block:: php
 
