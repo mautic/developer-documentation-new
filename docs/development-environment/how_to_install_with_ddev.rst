@@ -49,7 +49,7 @@ When DDEV finishes and you log in with the credentials listed in the preceding t
 Test SAML login
 ===============
 
-To test a change to SAML login, run Mautic against a local SAML identity provider in DDEV. The identity provider uses the same SimpleSAMLphp image as Mautic's CI. It's an optional DDEV service, so ``ddev start`` doesn't download or start it.
+To test a change to SAML login, run Mautic against a local SAML identity provider in DDEV. The identity provider uses the same SimpleSAMLphp image as Mautic's CI. It's an optional DDEV service, so ``ddev start`` downloads and starts it only while SAML login is on.
 
 To turn on SAML login, run:
 
