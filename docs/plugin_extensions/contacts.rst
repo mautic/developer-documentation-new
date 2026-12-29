@@ -289,6 +289,82 @@ The ``LeadGetCurrentEvent`` provides the following methods:
 
 .. vale on
 
+.. _custom dynamic content filters:
+
+.. vale Google.Headings = NO
+
+Custom Dynamic Content filters
+******************************
+
+.. vale Google.Headings = YES
+
+Dynamic Content filters decide which variant of web Dynamic Content, or of a Dynamic Content block in an Email, a Contact sees. To evaluate a filter that Mautic doesn't evaluate itself, such as a filter your Plugin adds to the filter list with ``LeadListFiltersChoicesEvent``, listen to ``Mautic\LeadBundle\Event\ContactFilterMatchEvent``.
+
+Register the filter with ``LeadListFiltersChoicesEvent::addChoice()`` under your Plugin's own object, not under ``lead``. For web Dynamic Content, Mautic lists only Contact fields, Tags, and Segment membership from the ``lead`` object. It lists filters from other objects for both web and Email Dynamic Content.
+
+Mautic dispatches ``ContactFilterMatchEvent`` for each filter before it evaluates that filter. When a listener calls ``setMatched()``, Mautic uses the result for that filter and combines it with the other filters through their ``and`` and ``or`` glue. ``setMatched()`` also stops propagation, so later listeners don't receive the event for that filter. For a filter your listener doesn't handle, return without calling ``setMatched()``. When no listener sets a result, Mautic evaluates the filter as usual.
+
+In a group of filters joined by ``and``, Mautic stops at the first filter that doesn't match. Your listener doesn't receive the event for the remaining filters in that group.
+
+.. code-block:: PHP
+
+  <?php
+  // plugins/HelloWorldBundle/EventListener/DynamicContentFilterListener.php
+
+  declare(strict_types=1);
+
+  namespace MauticPlugin\HelloWorldBundle\EventListener;
+
+  use Mautic\LeadBundle\Event\ContactFilterMatchEvent;
+  use MauticPlugin\HelloWorldBundle\Model\VisitModel;
+  use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+  final class DynamicContentFilterListener
+  {
+      public function __construct(private readonly VisitModel $visitModel)
+      {
+      }
+
+      #[AsEventListener(event: ContactFilterMatchEvent::class)]
+      public function onContactFilterMatch(ContactFilterMatchEvent $event): void
+      {
+          $filter = $event->getFilter();
+
+          // Leave other filters to other listeners and to Mautic
+          if ('hello_world_visits' !== $filter['field']) {
+              return;
+          }
+
+          $visits = $this->visitModel->countForContact((int) $event->getContact()['id']);
+
+          $event->setMatched($visits >= (int) $filter['filter']);
+      }
+  }
+
+``getFilter()`` returns the filter as Mautic stores it, with keys such as ``field``, ``object``, ``type``, ``operator``, ``filter`` for the value to compare, and ``glue``. ``getContact()`` returns the Contact's field values as an array, including ``id``.
+
+The ``ContactFilterMatchEvent`` provides the following methods:
+
+.. vale off
+
+.. list-table::
+   :header-rows: 1
+
+   * - Method
+     - Description
+   * - ``getFilter()``
+     - Returns the filter to evaluate.
+   * - ``getContact()``
+     - Returns the Contact's data as an array.
+   * - ``setMatched(bool $matched)``
+     - Sets whether the Contact matches the filter, and stops propagation.
+   * - ``isEvaluated()``
+     - Returns whether a listener has set a result.
+   * - ``isMatched()``
+     - Returns whether a listener has set the result to ``true``.
+
+.. vale on
+
 Contact timeline/history
 ************************
 

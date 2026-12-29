@@ -138,10 +138,6 @@ To find the name Mautic dispatches an event under, and to confirm a re-key, run 
 
 .. note::
 
-   In Mautic 8, Mautic dispatches the ``ContactFiltersEvaluateEvent`` by class name, so key ``getSubscribedEvents()`` on ``ContactFiltersEvaluateEvent::class``. See :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>` for the general rationale.
-
-.. note::
-
    The ``Mautic\UserBundle`` events follow the :ref:`Mautic 8 class-name event dispatch <Mautic 8 class-name event dispatch>` rule, and Mautic 8 removes the ``Mautic\UserBundle\UserEvents`` class. A subscriber that still references a ``UserEvents`` constant, such as ``UserEvents::USER_POST_SAVE`` or ``UserEvents::USER_LOGIN``, raises a ``Class "Mautic\UserBundle\UserEvents" not found`` error. Key ``getSubscribedEvents()`` on the event class in the ``Mautic\UserBundle\Event`` namespace instead.
 
    To react when Mautic saves or deletes a User or Role, subscribe to the generic entity events described in :ref:`Entity save and delete events <entity save and delete events>`. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it creates a User during an OpenID Connect login, or when an authentication Plugin creates or updates a User during login.
@@ -618,8 +614,6 @@ Mautic 8 removed the string constants for the following events, which Mautic dis
      - ``Mautic\PluginBundle\Event\PluginInstallEvent``
    * - ``PluginEvents::PLUGIN_IS_PUBLISHED_STATE_CHANGING``
      - ``Mautic\PluginBundle\Event\PluginIsPublishedEvent``
-   * - ``DynamicContentEvents::ON_CONTACTS_FILTER_EVALUATE``
-     - ``Mautic\DynamicContentBundle\Event\ContactFiltersEvaluateEvent``
    * - ``DoNotContactAddEvent::ADD_DONOT_CONTACT``
      - ``Mautic\LeadBundle\Event\DoNotContactAddEvent``
    * - ``DoNotContactRemoveEvent::REMOVE_DONOT_CONTACT``
