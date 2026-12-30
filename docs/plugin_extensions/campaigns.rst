@@ -971,7 +971,7 @@ Subscribe to these events to run custom logic when a User saves or deletes a Cam
    * - ``EntityPostDelete``
      - After Mautic deletes a Campaign.
 
-Mautic dispatches the same four events when it saves or deletes other entities, so return early when ``getEntity()`` doesn't return a ``Mautic\CampaignBundle\Entity\Campaign``. Use ``isNew()`` to find out whether the save creates a new Campaign. In an ``EntityPostSave`` listener, ``getChanges()`` returns the fields that changed.
+Mautic dispatches the same four events when it saves or deletes other entities, so return early when ``getEntity()`` doesn't return a ``Mautic\CampaignBundle\Entity\Campaign``. Mautic also dispatches ``EntityPreSave`` and ``EntityPostSave`` when it imports a Campaign, so these listeners run for imported Campaigns too. Use ``isNew()`` to find out whether the save creates a new Campaign. In an ``EntityPostSave`` listener, ``getChanges()`` returns the fields that changed.
 
 .. code-block:: php
 
