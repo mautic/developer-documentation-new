@@ -13,7 +13,7 @@ Entities and schema
 
 .. vale on
 
-Mautic uses :xref:`Doctrine Object Relational Mapper (ORM)<Doctrine ORM>` to define the schema. Plugins define their schema using entity classes stored in its ``Entity`` directory. Define the schema for the entity through Doctrine's :xref:`PHP static function mapping<Doctrine ORM PHP mapping>`, Doctrine attributes such as ``#[ORM\Column]``, or both.
+Mautic uses :xref:`Doctrine Object Relational Mapper (ORM)<Doctrine ORM>` to define the schema. Plugins define their schema using entity classes stored in its ``Entity`` directory. Define the schema for the entity with Doctrine attributes such as ``#[ORM\Column]``. Add Doctrine's :xref:`PHP static function mapping<Doctrine ORM PHP mapping>` only for mapping that Mautic's ``ClassMetadataBuilder`` helpers build.
 
 Mautic Core entities use attributes only. Map new entities with attributes, because Mautic's static analysis rules flag a static ``loadMetadata()`` method as a ``mautic.noLoadMetadata`` error when you run ``composer phpstan`` on your Plugin.
 
@@ -21,14 +21,74 @@ Mautic registers a Plugin's ``Entity`` directory with Doctrine when an entity in
 
 An entity's ``loadMetadata()`` holds only the mapping that its attributes don't declare, and many Core entities, including ``FormEntity``, don't have one. To read an entity's complete mapping, call ``getClassMetadata()`` on the entity manager instead of calling ``loadMetadata()``.
 
+Entity attributes
+*****************
+
+Map an entity's table, columns, and repository with PHP attributes from Doctrine's ``Doctrine\ORM\Mapping`` namespace. Refer to :xref:`Doctrine's documentation on available attributes<Doctrine ORM attributes>`.
+
+.. note::
+
+   Mautic uses Doctrine ORM 3, which doesn't support DocBlock annotations, such as ``@ORM\Entity``.
+
+.. code-block:: php
+
+    <?php
+
+    declare(strict_types=1);
+
+    namespace MauticPlugin\HelloWorldBundle\Entity;
+
+    use Doctrine\DBAL\Types\Types;
+    use Doctrine\ORM\Mapping as ORM;
+
+    #[ORM\Entity(repositoryClass: WorldRepository::class)]
+    #[ORM\Table(name: 'hello_world')]
+    #[ORM\Index(name: 'is_enabled', columns: ['is_enabled'])]
+    class World
+    {
+        #[ORM\Id]
+        #[ORM\GeneratedValue]
+        #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
+        private ?int $id = null;
+
+        #[ORM\Column(type: Types::STRING)]
+        private ?string $world = null;
+
+        #[ORM\Column(name: 'is_enabled', type: Types::BOOLEAN)]
+        private bool $isEnabled = false;
+
+        public function getId(): ?int
+        {
+            return $this->id;
+        }
+
+        public function getWorld(): ?string
+        {
+            return $this->world;
+        }
+
+        public function setWorld(string $world): void
+        {
+            $this->world = $world;
+        }
+
+        public function isEnabled(): bool
+        {
+            return $this->isEnabled;
+        }
+
+        public function setIsEnabled(bool $isEnabled): void
+        {
+            $this->isEnabled = $isEnabled;
+        }
+    }
+
 Entity PHP static function mapping
 **********************************
 
-You can build the schema through Doctrine's ``Doctrine\ORM\Mapping\Builder\ClassMetadataBuilder`` class. Refer to :xref:`Doctrine ORM PHP mapping` for methods available. Mautic also provides a decorated ``ClassMetadataBuilder`` class through ``Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder`` described below.
+When an entity needs mapping that Mautic's ``ClassMetadataBuilder`` helpers build, such as ``addCategory()`` or ``addPublishDates()``, add a ``public static function loadMetadata(ClassMetadata $metadata): void`` method to the entity. In it, create the builder with ``new ClassMetadataBuilder($metadata)`` and call the helpers. When the entity also has an ``#[ORM\Entity]`` attribute, Mautic calls ``loadMetadata()`` after it reads the attributes, so the method adds to or overrides the attribute mapping.
 
-.. The link to this file is defined in docs/code_samples/helloworld_entity_world.py 
-.. literalinclude:: ../code_samples_downloaded/Entity_World.php
-    :language: php
+``Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder`` decorates Doctrine's ``Doctrine\ORM\Mapping\Builder\ClassMetadataBuilder`` class. Refer to :xref:`Doctrine ORM PHP mapping` for the methods Doctrine provides.
 
 .. php:class:: Mautic\CoreBundle\Doctrine\Mapping\ClassMetadataBuilder
 
@@ -181,65 +241,12 @@ You can build the schema through Doctrine's ``Doctrine\ORM\Mapping\Builder\Class
         :returns: Returns ``TRUE`` if the field is a ``string`` type or is indexed.
         :returntype: bool
 
-Entity annotations
-******************
-
-You can choose to use annotations instead of the PHP static method. Refer to :xref:`Doctrine's documentation on available annotations<Doctrine ORM annotations>`.
-
-.. code-block:: php
-
-    <?php
-
-    declare(strict_types=1);
-
-    namespace Mautic\UserBundle\Entity;
-
-    use Doctrine\ORM\Mapping as ORM;
-    use Ramsey\Uuid\Uuid;
-
-    /**
-     * @ORM\Table (name="worlds")
-     */
-    class World
-    {
-        /**
-         * @ORM\Column(type="guid")
-         * @ORM\Id
-         */
-        private $id;
-
-        /**
-         * @ORM\Column(type="string", length=191)
-         */
-        private $name;
-
-        public function __construct()
-        {
-            $this->id = Uuid::uuid4()->toString();
-        }
-
-        public function getId(): string
-        {
-            return $this->id;
-        }
-
-        public function getName(): string
-        {
-            return $this->name;
-        }
-
-        public function setName(string $name): void
-        {
-            $this->name = $name;
-        }
-    }
-
 Plugin schema migrations
 ************************
 
 Mautic Core uses :xref:`Doctrine migrations<Doctrine migrations bundle>` to manage schema changes. Plugins don't have access to this as migration files are in Core's ``migrations`` directory.
 
-Mautic provides a way for Plugins to manage their schema changes through the Integration bundle's ``\Mautic\IntegrationsBundle\Migration\Engine``. Mautic automatically handles migrations if the :ref:`Plugin's bundle class<plugins/structure:File and directory structure>` extends ``Mautic\IntegrationsBundle\Bundle\AbstractPluginBundle``.
+Mautic provides a way for Plugins to manage their schema changes through the Integration bundle's ``\Mautic\IntegrationsBundle\Migration\Engine``. Mautic automatically handles migrations if the :ref:`Plugin's bundle class<Plugins/structure:File and directory structure>` extends ``Mautic\IntegrationsBundle\Bundle\AbstractPluginBundle``.
 
 .. code-block:: php
 
