@@ -306,7 +306,7 @@ Mautic uses Packagist to distribute Themes and Plugins. There are certain steps 
 
 3. Make the Pull Request with your Theme and the relevant files from previous steps to the Mautic repository. Once merged, the GitHub Action automatically pushes the changes out to your Theme repository.
 
-4. Ask the core team to create a new repository in the Mautic GitHub organization for your Theme. They must add the core team to the repository for GitHub Actions to work. The repository naming convention is ``theme-yourthemename``.
+4. Ask the core team to create a new repository in the Mautic GitHub organization for your Theme. For GitHub Actions to push to the repository, the core team must install the Mautic CI GitHub App on it. The repository naming convention is ``theme-yourthemename``.
 
 5. Once merged, ask the Core Team to create a Packagist package for your Theme. Once created, make another PR, adding the package to the ``composer.json`` file. Ensure that you also run ``composer require mautic/theme-yourthemename`` which updates the ``composer.lock`` file, adding your new theme. Then, review the ``composer.json`` file and move the package from the 'require' section to the 'replace' section, using ``self.version``. Commit both the ``composer.json`` and ``composer.lock`` files. 
 
