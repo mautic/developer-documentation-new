@@ -95,6 +95,7 @@ There are several ways to support Mautic other than contributing with code.
    design_templates/progress_bar
    design_templates/protip
    design_templates/table_header
+   design_templates/tabs
    design_templates/tiles
 
 .. toctree::
